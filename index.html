@@ -3,108 +3,323 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="robots" content="noindex">
-<title>MicroChoice</title>
+<title>MicroChoice · Küçük kararlar, kolay seçimler</title>
+<meta name="description" content="MicroChoice; ne yiyeceğine, ne izleyeceğine, ne giyeceğine karar vermeni kolaylaştıran kişisel karar asistanı. Yakında App Store ve Google Play'de.">
+<meta name="theme-color" content="#141116">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
-         background:#0c0c0e; color:#f5f5f5; font-family:-apple-system,Segoe UI,Roboto,sans-serif; padding:24px; box-sizing:border-box; }
-  .box { width:100%; max-width:360px; background:#18181b; border-radius:20px; padding:28px; text-align:center; }
-  h1 { font-size:20px; margin:0 0 10px; }
-  p { color:#a1a1aa; font-size:14px; line-height:1.5; margin:0 0 16px; }
-  input { width:100%; box-sizing:border-box; padding:12px; border-radius:12px; border:1px solid #3f3f46;
-          background:#0c0c0e; color:#fff; font-size:15px; margin-bottom:10px; }
-  button { width:100%; padding:12px; border:0; border-radius:12px; background:#986B52; color:#fff;
-           font-size:15px; font-weight:600; cursor:pointer; }
-  button:disabled { opacity:.6; }
-  .hidden { display:none; }
-  #msg { margin-top:12px; font-size:14px; }
+  :root {
+    --gece: #141116;
+    --gece-2: #1D1820;
+    --murdum: #6E2A44;
+    --gul: #C46F8A;
+    --pudra: #E9C9D3;
+    --kil: #986B52;
+    --sis: #A79FA8;
+    --metin: #F3EDF1;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--gece);
+    color: var(--metin);
+    font: 400 17px/1.6 'DM Sans', system-ui, sans-serif;
+  }
+  a { color: var(--pudra); }
+  a:focus-visible, button:focus-visible, input:focus-visible {
+    outline: 2px solid var(--gul); outline-offset: 3px; border-radius: 6px;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  /* Üst bar */
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--metin); }
+  .brand img { width: 40px; height: 40px; border-radius: 11px; }
+  .brand span { font: 700 20px/1 'Bricolage Grotesque', sans-serif; letter-spacing: -0.01em; }
+  .top nav a { color: var(--sis); text-decoration: none; font-size: 15px; }
+  .top nav a:hover { color: var(--metin); }
+
+  /* Kahraman: soru → cevap */
+  .hero { padding: 64px 0 96px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 56px; align-items: center; }
+  .phone {
+    margin: 0; justify-self: end; width: 300px; aspect-ratio: 390 / 844;
+    border-radius: 44px; padding: 10px; background: #0d0b0f;
+    border: 1px solid rgba(233,201,211,.16);
+    box-shadow: 0 40px 80px -30px rgba(110,42,68,.6);
+    transform: rotate(3deg);
+  }
+  .phone img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 34px; }
+  .question {
+    font: 800 clamp(44px, 8.4vw, 104px)/0.98 'Bricolage Grotesque', sans-serif;
+    letter-spacing: -0.035em;
+    margin: 0;
+    min-height: 2em;
+    max-width: 12ch;
+  }
+  .answer {
+    display: inline-flex; align-items: center; gap: 12px;
+    margin: 28px 0 0;
+    padding: 12px 18px 12px 12px;
+    background: var(--gece-2);
+    border: 1px solid rgba(233,201,211,.14);
+    border-radius: 999px;
+    font-size: 16px; color: var(--pudra);
+    max-width: 100%;
+  }
+  .answer img { width: 30px; height: 30px; border-radius: 9px; flex: none; }
+  .answer b { color: var(--metin); font-weight: 500; }
+  .swap { transition: opacity .35s ease, transform .35s ease; }
+  .swap.out { opacity: 0; transform: translateY(8px); }
+
+  .lede { max-width: 34em; margin: 40px 0 0; color: var(--sis); font-size: 19px; }
+  .soon {
+    margin: 28px 0 0; display: flex; align-items: center; gap: 10px;
+    color: var(--metin); font-weight: 500;
+  }
+  .soon::before {
+    content: ""; width: 9px; height: 9px; border-radius: 50%;
+    background: var(--gul); box-shadow: 0 0 0 5px rgba(196,111,138,.18);
+  }
+
+  /* Alanlar: liste */
+  .areas { border-top: 1px solid rgba(233,201,211,.1); padding: 72px 0; }
+  h2 {
+    font: 700 clamp(28px, 4vw, 40px)/1.1 'Bricolage Grotesque', sans-serif;
+    letter-spacing: -0.02em; margin: 0 0 36px;
+  }
+  .area-list {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 56px;
+  }
+  .area-list li {
+    display: grid; grid-template-columns: 44px 1fr; gap: 18px; align-items: start;
+    padding: 22px 0; border-bottom: 1px solid rgba(233,201,211,.08);
+  }
+  .area-list svg { width: 40px; height: 40px; color: var(--gul); }
+  .area-list h3 { margin: 2px 0 4px; font: 700 20px/1.2 'Bricolage Grotesque', sans-serif; }
+  .area-list p { margin: 0; color: var(--sis); font-size: 16px; }
+  .ai {
+    margin-top: 40px; padding: 28px; border-radius: 24px;
+    background: linear-gradient(135deg, rgba(110,42,68,.55), rgba(110,42,68,.15));
+    border: 1px solid rgba(196,111,138,.25);
+  }
+  .ai h3 { margin: 0 0 6px; font: 700 22px/1.2 'Bricolage Grotesque', sans-serif; }
+  .ai p { margin: 0; color: var(--pudra); max-width: 40em; }
+
+  /* Nasıl çalışır: gerçek bir sıra, numaralı */
+  .how { padding: 72px 0 88px; border-top: 1px solid rgba(233,201,211,.1); }
+  .steps { list-style: none; counter-reset: s; margin: 0; padding: 0;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+  .steps li { counter-increment: s; }
+  .steps li::before {
+    content: counter(s);
+    display: block; font: 800 56px/1 'Bricolage Grotesque', sans-serif;
+    color: var(--murdum); margin-bottom: 12px;
+  }
+  .steps h3 { margin: 0 0 6px; font: 700 20px/1.25 'Bricolage Grotesque', sans-serif; }
+  .steps p { margin: 0; color: var(--sis); font-size: 16px; }
+
+  footer { border-top: 1px solid rgba(233,201,211,.1); padding: 32px 0 48px; color: var(--sis); font-size: 15px; }
+  footer .row { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; justify-content: space-between; }
+  footer nav { display: flex; gap: 24px; flex-wrap: wrap; }
+  footer a { color: var(--pudra); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  /* E-posta bağlantıları için panel */
+  .auth { min-height: 70vh; display: flex; align-items: center; justify-content: center; padding: 40px 0; }
+  .auth .box { width: 100%; max-width: 380px; background: var(--gece-2); border-radius: 24px; padding: 32px 28px; text-align: center;
+    border: 1px solid rgba(233,201,211,.1); }
+  .auth h1 { font: 700 26px/1.2 'Bricolage Grotesque', sans-serif; margin: 0 0 10px; }
+  .auth p { color: var(--sis); font-size: 15px; margin: 0 0 18px; }
+  .auth input { width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid #3c3440; background: var(--gece);
+    color: var(--metin); font: inherit; font-size: 16px; margin-bottom: 10px; }
+  .auth button { width: 100%; padding: 13px; border: 0; border-radius: 12px; background: var(--kil); color: #fff;
+    font: 700 16px 'DM Sans', sans-serif; cursor: pointer; }
+  .auth button:disabled { opacity: .6; }
+  #msg { margin-top: 12px; font-size: 14px; color: #E3A0A0; min-height: 1em; }
+  [hidden] { display: none !important; }
+
+  @media (max-width: 760px) {
+    .hero { padding: 36px 0 64px; grid-template-columns: 1fr; gap: 40px; }
+    .phone { justify-self: center; width: min(260px, 72vw); transform: none; }
+    .answer { min-height: 76px; }
+    .area-list { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr; gap: 28px; }
+    .lede { font-size: 17px; }
+    .answer { font-size: 15px; border-radius: 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .swap { transition: none; }
+  }
 </style>
 </head>
 <body>
-<div class="box">
-  <h1 id="title">MicroChoice</h1>
-  <p id="text">Kontrol ediliyor...</p>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="./" aria-label="MicroChoice ana sayfa">
+      <img src="logo.png" alt="">
+      <span>MicroChoice</span>
+    </a>
+    <nav><a href="gizlilik/">Gizlilik</a></nav>
+  </header>
 
-  <form id="form" class="hidden">
-    <input id="p1" type="password" placeholder="Yeni şifre" autocomplete="new-password" minlength="6" required>
-    <input id="p2" type="password" placeholder="Yeni şifre (tekrar)" autocomplete="new-password" minlength="6" required>
-    <button id="save" type="submit">Şifreyi Kaydet</button>
-  </form>
+  <main id="landing">
+    <section class="hero" aria-labelledby="q">
+      <div class="hero-text">
+      <h1 class="question swap" id="q" aria-live="polite">Bu akşam ne izlesem?</h1>
+      <p class="answer swap" id="a">
+        <img src="logo.png" alt="">
+        <span><b>MicroChoice:</b> <span id="a-text">Gözden kaçmış, puanı yüksek bir gerilim filmi</span></span>
+      </p>
+      <p class="lede">MicroChoice; ne yiyeceğin, ne izleyeceğin, ne giyeceğin gibi günde onlarca kez verdiğin küçük kararları kolaylaştırır. Zevkini öğrenir, sana birkaç kısa soru sorar ve tek bir net öneri sunar.</p>
+      <p class="soon">Yakında App Store ve Google Play'de</p>
+      </div>
+      <figure class="phone" aria-label="MicroChoice uygulamasının Seçimler ekranı">
+        <img src="uygulama.jpg" alt="MicroChoice uygulamasında Yemek, Gardırop, Sinema, Plan, Aktivite ve Müzik kategorileri" width="585" height="1266">
+      </figure>
+    </section>
 
-  <div id="msg"></div>
+    <section class="areas" aria-labelledby="areas-title">
+      <h2 id="areas-title">Günün her anında bir öneri</h2>
+      <ul class="area-list">
+        <li><svg aria-hidden="true" viewBox="2.96 4.11 46.08 46.08" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"> <path d="M9 35a17 17 0 0 1 34 0"/><circle cx="26" cy="15.2" r="2.4"/><line x1="5" y1="35" x2="47" y2="35"/><path d="M12 41.5h28"/> </svg><div><h3>Yemek</h3><p>Elindeki malzemelerle tarif bul ya da canının çektiği yemeği yakınında sunan restoranlara yol tarifi al.</p></div></li>
+        <li><svg aria-hidden="true" viewBox="1.46 1.01 21.09 21.09" fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"> <path d="M11 5.5a2.2 2.2 0 1 1 2.8 2.1c-1 .5-1.8 1.3-1.8 2.3v.6"/><path d="M12 10.5L3.2 17a1.5 1.5 0 0 0 1 2.8h15.6a1.5 1.5 0 0 0 1-2.8L12 10.5z"/> </svg><div><h3>Gardırop</h3><p>Kıyafetlerini fotoğrafla ekle; havaya ve gideceğin yere uygun kombini hazırlasın.</p></div></li>
+        <li><svg aria-hidden="true" viewBox="2.16 1.01 19.67 19.67" fill="none" stroke="currentColor" stroke-width="0.98" stroke-linecap="round" stroke-linejoin="round"> <circle cx="7" cy="5.5" r="2.8"/><circle cx="7" cy="5.5" r="0.8" fill="currentColor"/><circle cx="13.5" cy="5.5" r="2.8"/><circle cx="13.5" cy="5.5" r="0.8" fill="currentColor"/><rect x="3.5" y="9.5" width="11.5" height="9.5" rx="2"/><path d="M15 12.2l5.5-3.5v9l-5.5-3.5z" stroke-linejoin="round"/> </svg><div><h3>Sinema</h3><p>Ruh haline ve sevdiğin türlere göre film ya da dizi önerisi al, izleme listene ekle.</p></div></li>
+        <li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"> <path d="M3 14V11a9 9 0 0 1 18 0v3"/> <rect x="3" y="13" width="4.5" height="8" rx="2"/> <rect x="16.5" y="13" width="4.5" height="8" rx="2"/> </svg><div><h3>Müzik</h3><p>Mutlu, hüzünlü ya da sporda: o anki moduna uyan gerçek, bilinen bir şarkı.</p></div></li>
+        <li><svg aria-hidden="true" viewBox="0.77 0.77 22.45 22.45" fill="none" stroke="currentColor" stroke-width="1.12" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="12" r="9.5"/><polygon points="16.5 7.5 11.5 11 7.5 16.5 12.5 13"/><polygon points="16.5 7.5 11.5 11 12.5 13" fill="currentColor"/> </svg><div><h3>Aktivite</h3><p>Evde mi dışarıda mı, kiminle ve hangi bütçeyle? Sana uygun bir fikir bulsun.</p></div></li>
+        <li><svg aria-hidden="true" viewBox="1.07 0.57 21.86 21.86" fill="none" stroke="currentColor" stroke-width="1.09" stroke-linecap="round" stroke-linejoin="round"> <rect x="3" y="4" width="18" height="17" rx="3"/><line x1="16" y1="2" x2="16" y2="5.5"/><line x1="8" y1="2" x2="8" y2="5.5"/><line x1="3" y1="9" x2="21" y2="9"/><circle cx="7.5" cy="12.5" r="0.9" fill="currentColor"/><circle cx="12" cy="12.5" r="0.9" fill="currentColor"/><circle cx="16.5" cy="12.5" r="0.9" fill="currentColor"/><circle cx="7.5" cy="16.5" r="0.9" fill="currentColor"/><circle cx="12" cy="16.5" r="0.9" fill="currentColor"/><circle cx="16.5" cy="16.5" r="0.9" fill="currentColor"/> </svg><div><h3>Plan</h3><p>Günlük planlarını takvimde tut, zamanı gelince hatırlatma al.</p></div></li>
+      </ul>
+      <div class="ai">
+        <h3>Aklındakini MicroChoice AI'a sor</h3>
+        <p>"Bugünümü planla" ya da "Bu akşam ne pişireyim?" diye yaz; hava durumunu, planlarını ve zevklerini dikkate alarak cevap versin.</p>
+      </div>
+    </section>
+
+    <section class="how" aria-labelledby="how-title">
+      <h2 id="how-title">Nasıl çalışır?</h2>
+      <ol class="steps">
+        <li><h3>Bir alan seç</h3><p>Yemek, gardırop, sinema, müzik, aktivite ya da plan.</p></li>
+        <li><h3>Birkaç soruyu cevapla</h3><p>Ruh hali, bütçe, hava gibi birkaç kısa seçim yeterli.</p></li>
+        <li><h3>Öneriyi al</h3><p>Beğenmezsen tek dokunuşla yenisini iste; beğendiklerin bir sonraki öneriyi şekillendirsin.</p></li>
+      </ol>
+    </section>
+  </main>
+
+  <section class="auth" id="auth" hidden>
+    <div class="box">
+      <h1 id="title">MicroChoice</h1>
+      <p id="text">Kontrol ediliyor...</p>
+      <form id="form" hidden>
+        <input id="p1" type="password" placeholder="Yeni şifre" autocomplete="new-password" minlength="6" required>
+        <input id="p2" type="password" placeholder="Yeni şifre (tekrar)" autocomplete="new-password" minlength="6" required>
+        <button id="save" type="submit">Şifreyi kaydet</button>
+      </form>
+      <div id="msg" role="status"></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="row">
+      <span>© 2026 MicroChoice</span>
+      <nav>
+        <a href="gizlilik/">Gizlilik Politikası</a>
+        <a href="mailto:destek@ORNEK.com">İletişim</a>
+      </nav>
+    </div>
+  </footer>
 </div>
+
+<script>
+/* Soru → cevap döngüsü (hareket azaltma tercihine saygılı) */
+(() => {
+  const pairs = [
+    ['Bu akşam ne izlesem?', 'Gözden kaçmış, puanı yüksek bir gerilim filmi'],
+    ['Öğlen ne yesem?', 'Dolabındakilerle 25 dakikada menemen'],
+    ['Yarın ne giysem?', 'Hava 12°C: lacivert kazak, açık renk kot, beyaz spor ayakkabı'],
+    ['Hafta sonu ne yapsak?', 'Arkadaşlarınla kaçış odası, orta bütçe'],
+    ['Şu an ne dinlesem?', 'Enerjik, Türkçe bir 2000\'ler hiti']
+  ];
+  const q = document.getElementById('q');
+  const a = document.getElementById('a');
+  const at = document.getElementById('a-text');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let i = 0;
+  if (!q || document.getElementById('landing').hidden) return;
+  setInterval(() => {
+    if (document.hidden) return;
+    i = (i + 1) % pairs.length;
+    if (reduce) { q.textContent = pairs[i][0]; at.textContent = pairs[i][1]; return; }
+    q.classList.add('out'); a.classList.add('out');
+    setTimeout(() => {
+      q.textContent = pairs[i][0]; at.textContent = pairs[i][1];
+      q.classList.remove('out'); a.classList.remove('out');
+    }, 360);
+  }, 3600);
+})();
+</script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+/* E-posta onayı ve şifre sıfırlama bağlantıları */
 (async () => {
+  const hash = new URLSearchParams(location.hash.slice(1));
+  const query = new URLSearchParams(location.search);
+  const type = hash.get('type');
+  const error = hash.get('error_description') || query.get('error_description');
+  if (!type && !error) return; // normal ziyaret: tanıtım sayfası
+
+  document.getElementById('landing').hidden = true;
+  document.getElementById('auth').hidden = false;
+
   const cfg = {"url": "https://ynvmchlrlipnseyjbosw.supabase.co", "key": "sb_publishable__uYcEYahylHqvaeARB1ULg_FoQjLGET"};
   const title = document.getElementById('title');
   const text = document.getElementById('text');
   const form = document.getElementById('form');
   const msg = document.getElementById('msg');
+  const show = (t, p) => { title.textContent = t; text.textContent = p; };
+  const invalid = () => show('Bağlantı geçersiz', 'Bu bağlantının süresi dolmuş ya da daha önce kullanılmış. Uygulamadan yeniden iste.');
 
-  function show(t, p) { title.textContent = t; text.textContent = p; }
-
-  const hash = new URLSearchParams(location.hash.slice(1));
-  const query = new URLSearchParams(location.search);
-  const type = hash.get('type');
-  const error = hash.get('error_description') || query.get('error_description');
-
-  if (error) {
-    show('Bağlantı geçersiz', 'Bu bağlantının süresi dolmuş ya da daha önce kullanılmış. Uygulamadan yeniden iste.');
-    return;
-  }
-
-  if (!type) {
-    show('MicroChoice', 'MicroChoice yalnızca App Store ve Google Play üzerinden kullanılabilir.');
-    return;
-  }
+  if (error) { invalid(); return; }
 
   const client = supabase.createClient(cfg.url, cfg.key, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: true }
   });
-
   const { data } = await client.auth.getSession();
   history.replaceState(null, '', location.pathname);
 
-  if (!data.session) {
-    show('Bağlantı geçersiz', 'Bu bağlantının süresi dolmuş ya da daha önce kullanılmış. Uygulamadan yeniden iste.');
-    return;
-  }
+  if (!data.session) { invalid(); return; }
 
   if (type !== 'recovery') {
     await client.auth.signOut();
-    show('Hesabın onaylandı ✓', 'Artık MicroChoice uygulamasına dönüp giriş yapabilirsin.');
+    show('Hesabın onaylandı', 'Artık MicroChoice uygulamasına dönüp giriş yapabilirsin.');
     return;
   }
 
   show('Yeni şifre belirle', 'MicroChoice hesabın için yeni bir şifre yaz.');
-  form.classList.remove('hidden');
-
+  form.hidden = false;
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const p1 = document.getElementById('p1').value;
     const p2 = document.getElementById('p2').value;
-    msg.style.color = '#E3A0A0';
-
     if (p1.length < 6) { msg.textContent = 'Şifre en az 6 karakter olmalı.'; return; }
     if (p1 !== p2) { msg.textContent = 'Şifreler aynı değil.'; return; }
-
     const button = document.getElementById('save');
     button.disabled = true;
-
     const { error } = await client.auth.updateUser({ password: p1 });
-
     if (error) {
       msg.textContent = 'Şifre kaydedilemedi. Bağlantıyı yeniden isteyip tekrar dene.';
       button.disabled = false;
       return;
     }
-
     await client.auth.signOut();
-    form.classList.add('hidden');
+    form.hidden = true;
     msg.textContent = '';
-    show('Şifren değiştirildi ✓', 'MicroChoice uygulamasına dönüp yeni şifrenle giriş yapabilirsin.');
+    show('Şifren değiştirildi', 'MicroChoice uygulamasına dönüp yeni şifrenle giriş yapabilirsin.');
   });
 })();
 </script>
