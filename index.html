@@ -242,6 +242,24 @@
   footer a { text-decoration: none; color: var(--pudra); }
   footer a:hover { text-decoration: underline; }
 
+  /* İletişim penceresi */
+  .linkbtn { background: none; border: 0; padding: 0; font: inherit; color: var(--pudra); cursor: pointer; }
+  .linkbtn:hover { text-decoration: underline; }
+  dialog.contact { width: min(400px, calc(100vw - 32px)); padding: 0; border: 1px solid var(--line); border-radius: 24px; background: var(--panel); color: var(--text); }
+  dialog.contact::backdrop { background: rgba(8, 6, 10, .6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  dialog.contact[open] { animation: pop .35s var(--spring); }
+  @keyframes pop { from { opacity: 0; transform: translateY(12px) scale(.96); } }
+  .contact .in-box { padding: 28px 24px 22px; text-align: center; }
+  .contact h2 { margin: 0 0 6px; font-weight: 600; font-size: 22px; letter-spacing: -.02em; }
+  .contact p { margin: 0 0 18px; color: var(--muted); font-size: 15px; }
+  .contact .mail { display: block; padding: 14px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); font-size: 17px; font-weight: 500; color: var(--pudra); word-break: break-all; user-select: all; }
+  .contact .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .contact .acts a, .contact .acts button { display: block; padding: 12px; border-radius: 12px; border: 0; font: 600 15px 'Geist', sans-serif; text-decoration: none; cursor: pointer; }
+  .contact .copy { background: #2A2430; color: var(--text); }
+  .contact .send { background: var(--kil); color: #fff; }
+  .contact .close { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border-radius: 50%; border: 0; background: transparent; color: var(--muted); font-size: 22px; line-height: 1; cursor: pointer; }
+  .contact .close:hover { color: var(--text); background: rgba(255, 255, 255, .05); }
+
   /* E-posta bağlantıları paneli */
   .auth { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 100px 24px 40px; }
   .auth .box { width: 100%; max-width: 380px; background: var(--panel); border-radius: 24px; padding: 32px 28px; text-align: center; border: 1px solid var(--line); }
@@ -435,10 +453,47 @@
     <span>© 2026 MicroChoice</span>
     <nav>
       <a href="gizlilik/">Gizlilik Politikası</a>
-      <a href="mailto:microchoice.app@gmail.com">İletişim</a>
+      <button type="button" class="linkbtn" id="contact-open">İletişim</button>
     </nav>
   </div>
 </footer>
+
+<dialog class="contact" id="contact" aria-labelledby="contact-title">
+  <div class="in-box">
+    <button type="button" class="close" id="contact-close" aria-label="Kapat">&times;</button>
+    <h2 id="contact-title">Bize ulaş</h2>
+    <p>Soru, öneri ya da sorunların için bize yaz.</p>
+    <span class="mail" id="contact-mail">microchoice.app@gmail.com</span>
+    <div class="acts">
+      <button type="button" class="copy" id="contact-copy">Kopyala</button>
+      <a class="send" href="mailto:microchoice.app@gmail.com">E-posta gönder</a>
+    </div>
+  </div>
+</dialog>
+
+<script>
+/* İletişim penceresi */
+(() => {
+  const dlg = document.getElementById('contact');
+  const copyBtn = document.getElementById('contact-copy');
+  const mail = document.getElementById('contact-mail').textContent.trim();
+  document.getElementById('contact-open').addEventListener('click', () => {
+    copyBtn.textContent = 'Kopyala';
+    if (dlg.showModal) dlg.showModal(); else location.href = 'mailto:' + mail;
+  });
+  document.getElementById('contact-close').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  copyBtn.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(mail); }
+    catch (_) {
+      const r = document.createRange(); r.selectNodeContents(document.getElementById('contact-mail'));
+      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      try { document.execCommand('copy'); } catch (__) {}
+    }
+    copyBtn.textContent = 'Kopyalandı';
+  });
+})();
+</script>
 
 <script>
 (() => {
