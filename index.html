@@ -440,8 +440,8 @@
     <h1 id="title">MicroChoice</h1>
     <p id="text">Kontrol ediliyor...</p>
     <form id="form" hidden>
-      <input id="p1" type="password" placeholder="Yeni şifre" autocomplete="new-password" minlength="6" required>
-      <input id="p2" type="password" placeholder="Yeni şifre (tekrar)" autocomplete="new-password" minlength="6" required>
+      <input id="p1" type="password" placeholder="Yeni şifre" autocomplete="new-password" minlength="8" required>
+      <input id="p2" type="password" placeholder="Yeni şifre (tekrar)" autocomplete="new-password" minlength="8" required>
       <button id="save" type="submit">Şifreyi kaydet</button>
     </form>
     <div id="msg" role="status"></div>
@@ -453,6 +453,7 @@
     <span>© 2026 MicroChoice</span>
     <nav>
       <a href="gizlilik/">Gizlilik Politikası</a>
+      <a href="hesap-silme/">Hesap Silme</a>
       <button type="button" class="linkbtn" id="contact-open">İletişim</button>
     </nav>
   </div>
@@ -717,7 +718,7 @@
     event.preventDefault();
     const p1 = document.getElementById('p1').value;
     const p2 = document.getElementById('p2').value;
-    if (p1.length < 6) { msg.textContent = 'Şifre en az 6 karakter olmalı.'; return; }
+    if (p1.length < 8) { msg.textContent = 'Şifre en az 8 karakter olmalı.'; return; }
     if (p1 !== p2) { msg.textContent = 'Şifreler aynı değil.'; return; }
     const button = document.getElementById('save');
     button.disabled = true;
