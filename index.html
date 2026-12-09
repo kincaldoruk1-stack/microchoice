@@ -3,263 +3,619 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MicroChoice · Küçük kararlar, kolay seçimler</title>
+<title>MicroChoice: Küçük kararlar, kolay seçimler</title>
 <meta name="description" content="MicroChoice; ne yiyeceğine, ne izleyeceğine, ne giyeceğine karar vermeni kolaylaştıran kişisel karar asistanı. Yakında App Store ve Google Play'de.">
-<meta name="theme-color" content="#141116">
+<meta name="theme-color" content="#0E0B10">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --gece: #141116;
-    --gece-2: #1D1820;
+    --bg: #0E0B10;
+    --panel: #17121A;
+    --line: rgba(233, 201, 211, .09);
+    --text: #F4EEF2;
+    --muted: #958A97;
     --murdum: #6E2A44;
     --gul: #C46F8A;
     --pudra: #E9C9D3;
     --kil: #986B52;
-    --sis: #A79FA8;
-    --metin: #F3EDF1;
+    --spring: cubic-bezier(.34, 1.56, .64, 1);
+    --ease: cubic-bezier(.2, .7, .2, 1);
   }
   * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
+  html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
   body {
-    margin: 0;
-    background: var(--gece);
-    color: var(--metin);
-    font: 400 17px/1.6 'DM Sans', system-ui, sans-serif;
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 400 17px/1.6 'Geist', system-ui, sans-serif;
+    overflow-x: clip;
   }
-  a { color: var(--pudra); }
-  a:focus-visible, button:focus-visible, input:focus-visible {
-    outline: 2px solid var(--gul); outline-offset: 3px; border-radius: 6px;
-  }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
-
-  /* Üst bar */
-  .top { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
-  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--metin); }
-  .brand img { width: 40px; height: 40px; border-radius: 11px; }
-  .brand span { font: 700 20px/1 'Bricolage Grotesque', sans-serif; letter-spacing: -0.01em; }
-  .top nav a { color: var(--sis); text-decoration: none; font-size: 15px; }
-  .top nav a:hover { color: var(--metin); }
-
-  /* Kahraman: soru → cevap */
-  .hero { padding: 64px 0 96px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 56px; align-items: center; }
-  .phone {
-    margin: 0; justify-self: end; width: 300px; aspect-ratio: 390 / 844;
-    border-radius: 44px; padding: 10px; background: #0d0b0f;
-    border: 1px solid rgba(233,201,211,.16);
-    box-shadow: 0 40px 80px -30px rgba(110,42,68,.6);
-    transform: rotate(3deg);
-  }
-  .phone img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 34px; }
-  .question {
-    font: 800 clamp(44px, 8.4vw, 104px)/0.98 'Bricolage Grotesque', sans-serif;
-    letter-spacing: -0.035em;
-    margin: 0;
-    min-height: 2em;
-    max-width: 12ch;
-  }
-  .answer {
-    display: inline-flex; align-items: center; gap: 12px;
-    margin: 28px 0 0;
-    padding: 12px 18px 12px 12px;
-    background: var(--gece-2);
-    border: 1px solid rgba(233,201,211,.14);
-    border-radius: 999px;
-    font-size: 16px; color: var(--pudra);
-    max-width: 100%;
-  }
-  .answer img { width: 30px; height: 30px; border-radius: 9px; flex: none; }
-  .answer b { color: var(--metin); font-weight: 500; }
-  .swap { transition: opacity .35s ease, transform .35s ease; }
-  .swap.out { opacity: 0; transform: translateY(8px); }
-
-  .lede { max-width: 34em; margin: 40px 0 0; color: var(--sis); font-size: 19px; }
-  .soon {
-    margin: 28px 0 0; display: flex; align-items: center; gap: 10px;
-    color: var(--metin); font-weight: 500;
-  }
-  .soon::before {
-    content: ""; width: 9px; height: 9px; border-radius: 50%;
-    background: var(--gul); box-shadow: 0 0 0 5px rgba(196,111,138,.18);
-  }
-
-  /* Alanlar: liste */
-  .areas { border-top: 1px solid rgba(233,201,211,.1); padding: 72px 0; }
-  h2 {
-    font: 700 clamp(28px, 4vw, 40px)/1.1 'Bricolage Grotesque', sans-serif;
-    letter-spacing: -0.02em; margin: 0 0 36px;
-  }
-  .area-list {
-    list-style: none; margin: 0; padding: 0;
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 56px;
-  }
-  .area-list li {
-    display: grid; grid-template-columns: 44px 1fr; gap: 18px; align-items: start;
-    padding: 22px 0; border-bottom: 1px solid rgba(233,201,211,.08);
-  }
-  .area-list svg { width: 40px; height: 40px; color: var(--gul); }
-  .area-list h3 { margin: 2px 0 4px; font: 700 20px/1.2 'Bricolage Grotesque', sans-serif; }
-  .area-list p { margin: 0; color: var(--sis); font-size: 16px; }
-  .ai {
-    margin-top: 40px; padding: 28px; border-radius: 24px;
-    background: linear-gradient(135deg, rgba(110,42,68,.55), rgba(110,42,68,.15));
-    border: 1px solid rgba(196,111,138,.25);
-  }
-  .ai h3 { margin: 0 0 6px; font: 700 22px/1.2 'Bricolage Grotesque', sans-serif; }
-  .ai p { margin: 0; color: var(--pudra); max-width: 40em; }
-
-  /* Nasıl çalışır: gerçek bir sıra, numaralı */
-  .how { padding: 72px 0 88px; border-top: 1px solid rgba(233,201,211,.1); }
-  .steps { list-style: none; counter-reset: s; margin: 0; padding: 0;
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
-  .steps li { counter-increment: s; }
-  .steps li::before {
-    content: counter(s);
-    display: block; font: 800 56px/1 'Bricolage Grotesque', sans-serif;
-    color: var(--murdum); margin-bottom: 12px;
-  }
-  .steps h3 { margin: 0 0 6px; font: 700 20px/1.25 'Bricolage Grotesque', sans-serif; }
-  .steps p { margin: 0; color: var(--sis); font-size: 16px; }
-
-  footer { border-top: 1px solid rgba(233,201,211,.1); padding: 32px 0 48px; color: var(--sis); font-size: 15px; }
-  footer .row { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; justify-content: space-between; }
-  footer nav { display: flex; gap: 24px; flex-wrap: wrap; }
-  footer a { color: var(--pudra); text-decoration: none; }
-  footer a:hover { text-decoration: underline; }
-
-  /* E-posta bağlantıları için panel */
-  .auth { min-height: 70vh; display: flex; align-items: center; justify-content: center; padding: 40px 0; }
-  .auth .box { width: 100%; max-width: 380px; background: var(--gece-2); border-radius: 24px; padding: 32px 28px; text-align: center;
-    border: 1px solid rgba(233,201,211,.1); }
-  .auth h1 { font: 700 26px/1.2 'Bricolage Grotesque', sans-serif; margin: 0 0 10px; }
-  .auth p { color: var(--sis); font-size: 15px; margin: 0 0 18px; }
-  .auth input { width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid #3c3440; background: var(--gece);
-    color: var(--metin); font: inherit; font-size: 16px; margin-bottom: 10px; }
-  .auth button { width: 100%; padding: 13px; border: 0; border-radius: 12px; background: var(--kil); color: #fff;
-    font: 700 16px 'DM Sans', sans-serif; cursor: pointer; }
-  .auth button:disabled { opacity: .6; }
-  #msg { margin-top: 12px; font-size: 14px; color: #E3A0A0; min-height: 1em; }
+  a { color: inherit; }
+  a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--gul); outline-offset: 3px; border-radius: 6px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
   [hidden] { display: none !important; }
 
-  @media (max-width: 760px) {
-    .hero { padding: 36px 0 64px; grid-template-columns: 1fr; gap: 40px; }
-    .phone { justify-self: center; width: min(260px, 72vw); transform: none; }
-    .answer { min-height: 76px; }
-    .area-list { grid-template-columns: 1fr; }
+  /* İnce gren dokusu */
+  body::after {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50; opacity: .05;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
+  /* Üst bar */
+  .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 40; transition: background .3s, border-color .3s; border-bottom: 1px solid transparent; }
+  .nav.solid { background: rgba(14, 11, 16, .72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-color: var(--line); }
+  .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 600; font-size: 17px; letter-spacing: -.01em; }
+  .brand img { width: 30px; height: 30px; border-radius: 8px; }
+  .nav nav { display: flex; gap: 22px; }
+  .nav nav a { color: var(--muted); text-decoration: none; font-size: 14px; transition: color .2s; }
+  .nav nav a:hover { color: var(--text); }
+
+  /* Başlık kelime animasyonu (Linear tarzı bulanıktan netleşme) */
+  .words .w { display: inline-block; opacity: 0; filter: blur(12px); transform: translateY(.3em);
+    transition: opacity .9s var(--ease), filter .9s var(--ease), transform .9s var(--ease);
+    transition-delay: calc(var(--i) * 65ms); padding: .08em 0 .14em; margin: -.08em 0 -.14em; }
+  .words.in .w { opacity: 1; filter: blur(0); transform: none; }
+  .grad .w, .grad-text {
+    background: linear-gradient(180deg, #FFFFFF 20%, rgba(233, 201, 211, .62) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .fade { opacity: 0; transform: translateY(14px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
+  .fade.in { opacity: 1; transform: none; }
+
+  /* Kahraman */
+  .hero { position: relative; padding: 150px 0 40px; text-align: center; isolation: isolate; }
+  .beams { position: absolute; inset: -80px 0 auto; height: 900px; z-index: -1; pointer-events: none; overflow: hidden; }
+  .beams::before {
+    content: ""; position: absolute; left: 50%; top: -260px; width: 1300px; height: 900px; transform: translateX(-50%);
+    background: conic-gradient(from 180deg at 50% 0%, transparent 155deg, rgba(196, 111, 138, .38) 170deg, rgba(233, 201, 211, .55) 180deg, rgba(196, 111, 138, .38) 190deg, transparent 205deg);
+    filter: blur(28px);
+    mask-image: radial-gradient(ellipse at 50% 0%, #000 30%, transparent 72%);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 30%, transparent 72%);
+  }
+  .beams::after {
+    content: ""; position: absolute; inset: 0;
+    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 64px 64px; opacity: .8;
+    mask-image: radial-gradient(ellipse 60% 50% at 50% 30%, #000, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 60% 50% at 50% 30%, #000, transparent 75%);
+  }
+  .hero h1 { margin: 0 auto; font-weight: 600; font-size: clamp(46px, 8.6vw, 104px); line-height: 1.02; letter-spacing: -.05em; }
+  .hero .sub { max-width: 34em; margin: 26px auto 0; color: var(--muted); font-size: clamp(17px, 2vw, 20px); line-height: 1.55; }
+  .soon { display: inline-flex; align-items: center; gap: 10px; margin-top: 28px; padding: 9px 16px 9px 12px; border-radius: 999px;
+    border: 1px solid var(--line); background: rgba(23, 18, 26, .7); font-size: 14px; color: var(--pudra); }
+  .soon i { width: 8px; height: 8px; border-radius: 50%; background: var(--gul); box-shadow: 0 0 0 4px rgba(196, 111, 138, .2); animation: pulse 2.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 8px rgba(196, 111, 138, 0); } }
+
+  /* Telefon sahnesi */
+  .stage { position: relative; margin: 64px auto 0; height: 720px; perspective: 1400px; }
+  .stage::before { content: ""; position: absolute; left: 50%; top: 40%; width: 640px; height: 420px; transform: translate(-50%, -50%);
+    background: radial-gradient(closest-side, rgba(110, 42, 68, .7), transparent); filter: blur(30px); z-index: -1; }
+  .tilt { width: 330px; margin: 0 auto; transform-origin: 50% 0; will-change: transform; }
+  .rise { opacity: 0; transform: translateY(70px); transition: opacity 1.2s var(--ease), transform 1.2s var(--ease); }
+  .rise.in { opacity: 1; transform: none; }
+  .phone { width: 330px; height: 700px; border-radius: 54px; padding: 11px; background: linear-gradient(160deg, #2A2230, #0B090C 40%);
+    box-shadow: 0 0 0 1px rgba(233, 201, 211, .14), 0 50px 100px -30px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(255, 255, 255, .08); }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 44px; overflow: hidden; background: #121215; text-align: left; }
+  .island { position: absolute; top: 10px; left: 50%; width: 96px; height: 28px; margin-left: -48px; border-radius: 20px; background: #000; z-index: 5; }
+
+  .scene { position: absolute; inset: 0; padding: 52px 16px 84px; transition: opacity .45s var(--ease), transform .45s var(--ease); }
+  .scene.off { opacity: 0; transform: translateX(24px); pointer-events: none; }
+  .scene.left { opacity: 0; transform: translateX(-24px); }
+  .app-head { display: flex; align-items: center; gap: 8px; margin: 6px 4px 16px; }
+  .app-head img { width: 26px; height: 26px; border-radius: 7px; }
+  .app-head b { display: block; font-size: 15px; line-height: 1.1; }
+  .app-head small { display: block; font-size: 10px; color: #8E8792; }
+
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tile { position: relative; height: 148px; border-radius: 20px; padding: 14px; display: flex; flex-direction: column; justify-content: flex-end;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--c) 82%, #fff 6%), var(--c));
+    border: 1px solid rgba(255, 255, 255, .06);
+    opacity: 0; transform: scale(.82); transition: opacity .5s var(--ease), transform .6s var(--spring), box-shadow .25s; transition-delay: calc(var(--i) * 70ms); }
+  .tile.on { opacity: 1; transform: scale(1); }
+  .tile.press { transform: scale(.94); box-shadow: 0 0 0 2px var(--ic); transition-delay: 0s; }
+  .tile svg { position: absolute; top: 14px; left: 14px; width: 40px; height: 40px; color: var(--ic); }
+  .tile b { font-size: 15px; line-height: 1.2; }
+  .tile small { font-size: 10px; color: rgba(255, 255, 255, .62); line-height: 1.3; margin-top: 2px; }
+
+  .bar { position: absolute; left: 12px; right: 12px; bottom: 14px; height: 58px; border-radius: 22px; background: #1C1B20; border: 1px solid rgba(255, 255, 255, .06);
+    display: flex; align-items: center; justify-content: space-around; color: #8E8792; z-index: 4; }
+  .bar svg { width: 19px; height: 19px; }
+  .bar .mid { width: 44px; height: 44px; border-radius: 50%; background: #9C5A70; color: #fff; display: grid; place-items: center; margin-top: -18px; box-shadow: 0 6px 16px rgba(156, 90, 112, .5); }
+
+  .q-head { display: flex; align-items: center; gap: 10px; margin: 6px 2px 18px; }
+  .q-head .back { width: 30px; height: 30px; border-radius: 50%; background: #1F1E24; display: grid; place-items: center; color: #CFC7D2; }
+  .q-head .chip-cat { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 16px; }
+  .q-head .chip-cat svg { width: 24px; height: 24px; color: var(--ic); }
+  .q { margin: 0 2px 18px; opacity: 0; transform: translateY(10px); transition: opacity .45s var(--ease), transform .45s var(--ease); }
+  .q.on { opacity: 1; transform: none; }
+  .q p { margin: 0 0 10px; font-size: 14px; font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip { padding: 8px 13px; border-radius: 999px; font-size: 12px; background: #1F1E24; border: 1px solid rgba(255, 255, 255, .07); color: #D7D0DA;
+    opacity: 0; transform: scale(.85); transition: opacity .35s var(--ease), transform .45s var(--spring), background .25s, color .25s, border-color .25s; transition-delay: calc(var(--i) * 60ms); }
+  .q.on .chip { opacity: 1; transform: scale(1); }
+  .chip.sel { background: var(--kil); border-color: var(--kil); color: #fff; transform: scale(1.06); transition-delay: 0s; }
+  .go { position: absolute; left: 18px; right: 18px; bottom: 90px; padding: 14px; border-radius: 16px; text-align: center; font-weight: 600; font-size: 14px;
+    background: var(--kil); color: #fff; opacity: 0; transform: translateY(12px); transition: opacity .4s var(--ease), transform .4s var(--ease); }
+  .go.on { opacity: 1; transform: none; }
+  .go.press { transform: scale(.96); }
+
+  .result { position: absolute; left: 14px; right: 14px; bottom: 86px; border-radius: 26px; overflow: hidden; background: #1C1B20; border: 1px solid rgba(255, 255, 255, .07);
+    opacity: 0; transform: translateY(120%); transition: transform .7s var(--spring), opacity .3s; }
+  .result.on { transform: none; opacity: 1; }
+  .poster { height: 210px; display: grid; place-items: center; background: radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--ic) 50%, transparent), transparent 60%), linear-gradient(160deg, var(--c), #121215); }
+  .poster svg { width: 70px; height: 70px; color: var(--ic); opacity: .9; }
+  .r-body { padding: 16px; }
+  .r-body small { color: var(--ic); font-size: 11px; font-weight: 600; }
+  .r-body b { display: block; font-size: 19px; line-height: 1.2; margin: 4px 0 10px; letter-spacing: -.01em; }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tags span { font-size: 11px; padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, .06); color: #CFC7D2; }
+  .r-btns { display: grid; grid-template-columns: 1fr auto; gap: 8px; white-space: nowrap; }
+  .r-btns div { padding: 12px 10px; border-radius: 14px; text-align: center; font-size: 12px; font-weight: 600; background: var(--kil); color: #fff; }
+  .r-btns div + div { background: #2A2830; color: #D7D0DA; padding: 12px 14px; }
+
+  /* Bölümler */
+  section.block { padding: 120px 0; }
+  .eyebrowless h2, h2.big { font-weight: 600; font-size: clamp(34px, 5.4vw, 64px); line-height: 1.04; letter-spacing: -.04em; margin: 0; max-width: 14ch; }
+  .lead { color: var(--muted); font-size: 19px; max-width: 32em; margin: 20px 0 0; }
+
+  /* Gün çizelgesi (Structured tarzı) */
+  .day { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 64px; align-items: start; }
+  .day .intro { position: sticky; top: 120px; }
+  .timeline { position: relative; padding-left: 0; }
+  .track { position: absolute; left: 87px; top: 18px; bottom: 18px; width: 2px; background: rgba(233, 201, 211, .08); border-radius: 2px; }
+  .fill { position: absolute; inset: 0; background: linear-gradient(180deg, var(--gul), var(--pudra)); transform-origin: top; transform: scaleY(0); border-radius: 2px; }
+  .item { position: relative; display: grid; grid-template-columns: 58px 60px 1fr; align-items: start; gap: 0; margin-bottom: 26px; }
+  .item time { padding-top: 14px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; transition: color .4s; }
+  .cap { position: relative; justify-self: center; width: 46px; height: var(--h, 72px); border-radius: 23px; display: grid; place-items: start center; padding-top: 11px;
+    background: var(--c); border: 1px solid color-mix(in srgb, var(--ic) 30%, transparent);
+    transform: scaleY(.2); opacity: 0; transform-origin: top; transition: transform .7s var(--spring), opacity .4s var(--ease), box-shadow .4s; }
+  .cap svg { width: 24px; height: 24px; color: var(--ic); }
+  .cap .ok { position: absolute; right: -6px; top: -6px; width: 20px; height: 20px; border-radius: 50%; background: var(--ic); color: #121215; display: grid; place-items: center;
+    transform: scale(0); transition: transform .45s var(--spring); }
+  .cap .ok svg { width: 12px; height: 12px; color: #121215; }
+  .card { margin-left: 14px; padding: 14px 18px 16px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line);
+    opacity: 0; transform: translateX(24px); filter: blur(6px); transition: opacity .7s var(--ease), transform .7s var(--ease), filter .7s var(--ease), border-color .4s; transition-delay: .08s; }
+  .card small { display: block; font-size: 13px; color: var(--muted); }
+  .card b { display: block; font-weight: 600; font-size: 17px; margin: 2px 0 6px; letter-spacing: -.01em; }
+  .card p { margin: 0; font-size: 15px; color: var(--pudra); line-height: 1.5; }
+  .card p::before { content: "MicroChoice: "; color: var(--ic); font-weight: 500; }
+  .item.in .cap { transform: none; opacity: 1; }
+  .item.in .card { opacity: 1; transform: none; filter: none; }
+  .item.done time { color: var(--text); }
+  .item.done .cap { box-shadow: 0 0 24px -4px color-mix(in srgb, var(--ic) 55%, transparent); }
+  .item.done .cap .ok { transform: scale(1); }
+
+  /* Kaydırdıkça aydınlanan cümle (Linear tarzı) */
+  .statement { padding: 140px 0; }
+  .statement p { margin: 0; font-weight: 600; font-size: clamp(30px, 4.6vw, 56px); line-height: 1.18; letter-spacing: -.035em; max-width: 22ch; }
+  .statement .s { color: var(--text); opacity: .14; transition: opacity .25s linear; }
+  .statement .s.hl { color: var(--pudra); }
+
+  /* MicroChoice AI */
+  .ai { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: center; }
+  .chat { position: relative; padding: 26px; border-radius: 28px; background: linear-gradient(180deg, rgba(110, 42, 68, .25), rgba(23, 18, 26, .9)); border: 1px solid var(--line); display: flex; flex-direction: column; }
+  .chat .msgs { min-height: 250px; }
+  .ask { display: flex; align-items: center; gap: 10px; margin-top: 18px; padding: 8px 8px 8px 16px; border-radius: 999px; background: #120E14; border: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+  .ask span { flex: 1; }
+  .ask i { width: 34px; height: 34px; border-radius: 50%; background: var(--kil); display: grid; place-items: center; color: #fff; }
+  .ask svg { width: 16px; height: 16px; }
+  .chat::before { content: ""; position: absolute; inset: -1px; border-radius: 28px; padding: 1px; pointer-events: none;
+    background: linear-gradient(140deg, rgba(233, 201, 211, .35), transparent 40%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+  .msg { width: fit-content; max-width: 86%; padding: 12px 16px; border-radius: 20px; font-size: 15px; line-height: 1.5; margin-bottom: 12px; opacity: 0; transform: translateY(10px) scale(.97);
+    transition: opacity .45s var(--ease), transform .55s var(--spring); }
+  .msg.on { opacity: 1; transform: none; }
+  .msg.me { margin-left: auto; background: var(--kil); color: #fff; border-bottom-right-radius: 6px; }
+  .msg.bot { background: #221C25; border: 1px solid var(--line); border-bottom-left-radius: 6px; }
+  .msg.bot b { display: block; font-size: 12px; color: var(--gul); font-weight: 600; margin-bottom: 4px; }
+  .dots { display: inline-flex; gap: 4px; padding: 4px 0; }
+  .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: bounce 1s infinite; }
+  .dots i:nth-child(2) { animation-delay: .15s; } .dots i:nth-child(3) { animation-delay: .3s; }
+  @keyframes bounce { 0%, 60%, 100% { transform: none; opacity: .5; } 30% { transform: translateY(-4px); opacity: 1; } }
+  .quick { display: flex; gap: 8px; flex-wrap: wrap; }
+  .quick span { font-size: 13px; padding: 8px 13px; border-radius: 999px; border: 1px solid rgba(233, 201, 211, .2); color: var(--pudra); }
+  .caret::after { content: ""; display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -2px; background: currentColor; animation: blink .9s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* Nasıl çalışır */
+  .steps { list-style: none; margin: 56px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; counter-reset: s; }
+  .steps li { position: relative; padding-top: 28px; counter-increment: s; }
+  .steps li::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, var(--gul), transparent);
+    transform: scaleX(0); transform-origin: left; transition: transform 1.1s var(--ease); transition-delay: calc(var(--i) * 180ms); }
+  .steps.in li::before { transform: none; }
+  .steps li::after { content: "0" counter(s); position: absolute; top: 18px; right: 0; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .steps h3 { margin: 0 0 8px; font-weight: 600; font-size: 21px; letter-spacing: -.02em; }
+  .steps p { margin: 0; color: var(--muted); font-size: 16px; }
+
+  /* Kapanış */
+  .final { position: relative; padding: 150px 0 130px; text-align: center; overflow: hidden; isolation: isolate; }
+  .final::before { content: ""; position: absolute; left: 50%; bottom: -320px; width: 900px; height: 600px; transform: translateX(-50%); z-index: -1;
+    background: radial-gradient(closest-side, rgba(110, 42, 68, .75), transparent); filter: blur(20px); }
+  .final img { width: 72px; height: 72px; border-radius: 18px; box-shadow: 0 20px 50px -10px rgba(196, 111, 138, .5); }
+  .final h2 { margin: 28px auto 0; font-weight: 600; font-size: clamp(42px, 7.4vw, 92px); line-height: 1; letter-spacing: -.05em; }
+
+  footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--muted); font-size: 14px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; }
+  footer nav { display: flex; gap: 22px; }
+  footer a { text-decoration: none; color: var(--pudra); }
+  footer a:hover { text-decoration: underline; }
+
+  /* E-posta bağlantıları paneli */
+  .auth { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 100px 24px 40px; }
+  .auth .box { width: 100%; max-width: 380px; background: var(--panel); border-radius: 24px; padding: 32px 28px; text-align: center; border: 1px solid var(--line); }
+  .auth h1 { font-weight: 600; font-size: 26px; letter-spacing: -.02em; margin: 0 0 10px; }
+  .auth p { color: var(--muted); font-size: 15px; margin: 0 0 18px; }
+  .auth input { width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid #3c3440; background: var(--bg); color: var(--text); font: inherit; font-size: 16px; margin-bottom: 10px; }
+  .auth button { width: 100%; padding: 13px; border: 0; border-radius: 12px; background: var(--kil); color: #fff; font: 600 16px 'Geist', sans-serif; cursor: pointer; }
+  .auth button:disabled { opacity: .6; }
+  #msg { margin-top: 12px; font-size: 14px; color: #E3A0A0; min-height: 1em; }
+
+  @media (max-width: 860px) {
+    .day, .ai { grid-template-columns: 1fr; gap: 48px; }
+    .day .intro { position: static; }
     .steps { grid-template-columns: 1fr; gap: 28px; }
-    .lede { font-size: 17px; }
-    .answer { font-size: 15px; border-radius: 18px; }
+  }
+  @media (max-width: 520px) {
+    .hero { padding-top: 120px; }
+    .stage { margin-top: 48px; height: 600px; }
+    .tilt { zoom: .84; }
+    section.block { padding: 88px 0; }
+    .statement { padding: 96px 0; }
+    .item { grid-template-columns: 46px 54px 1fr; }
+    .track { left: 72px; }
+    .card { margin-left: 10px; padding: 12px 14px 14px; }
+    .nav nav a.hide-m { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .swap { transition: none; }
+    *, *::before, *::after { transition: none !important; animation: none !important; }
   }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <a class="brand" href="./" aria-label="MicroChoice ana sayfa">
-      <img src="logo.png" alt="">
-      <span>MicroChoice</span>
-    </a>
-    <nav><a href="gizlilik/">Gizlilik</a></nav>
-  </header>
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="MicroChoice ana sayfa"><img src="logo.png" alt=""><span>MicroChoice</span></a>
+    <nav>
+      <a class="hide-m" href="#gun">Özellikler</a>
+      <a class="hide-m" href="#nasil">Nasıl çalışır</a>
+      <a href="gizlilik/">Gizlilik</a>
+    </nav>
+  </div>
+</header>
 
-  <main id="landing">
-    <section class="hero" aria-labelledby="q">
-      <div class="hero-text">
-      <h1 class="question swap" id="q" aria-live="polite">Bu akşam ne izlesem?</h1>
-      <p class="answer swap" id="a">
-        <img src="logo.png" alt="">
-        <span><b>MicroChoice:</b> <span id="a-text">Gözden kaçmış, puanı yüksek bir gerilim filmi</span></span>
-      </p>
-      <p class="lede">MicroChoice; ne yiyeceğin, ne izleyeceğin, ne giyeceğin gibi günde onlarca kez verdiğin küçük kararları kolaylaştırır. Zevkini öğrenir, sana birkaç kısa soru sorar ve tek bir net öneri sunar.</p>
-      <p class="soon">Yakında App Store ve Google Play'de</p>
+<main id="landing">
+  <section class="hero">
+    <div class="beams" aria-hidden="true"></div>
+    <div class="wrap">
+      <h1 class="words grad" data-auto>Küçük kararlar.<br>Kolay seçimler.</h1>
+      <p class="sub fade" data-delay="500">Ne yesem, ne giysem, ne izlesem? MicroChoice sana birkaç kısa soru sorar ve tek bir net öneri sunar.</p>
+      <p class="fade" data-delay="700"><span class="soon"><i></i>Yakında App Store ve Google Play'de</span></p>
+
+      <div class="stage">
+        <div class="tilt" id="tilt">
+          <div class="rise" id="rise">
+            <div class="phone" role="img" aria-label="MicroChoice uygulamasında bir kategorinin seçilip önerinin gösterildiği canlandırma">
+              <div class="screen" id="screen" aria-hidden="true">
+                <div class="island"></div>
+
+                <div class="scene" id="sc-home">
+                  <div class="app-head"><img src="logo.png" alt=""><div><b>MicroChoice</b><small>Karar Asistanın</small></div></div>
+                  <div class="tiles" id="tiles"></div>
+                </div>
+
+                <div class="scene off" id="sc-q">
+                  <div class="q-head"><span class="back"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></span><span class="chip-cat" id="q-cat"></span></div>
+                  <div class="q" id="q1"><p></p><div class="chips"></div></div>
+                  <div class="q" id="q2"><p></p><div class="chips"></div></div>
+                  <div class="go" id="go">Öneri al</div>
+                  <div class="result" id="result">
+                    <div class="poster" id="poster"></div>
+                    <div class="r-body"><small id="r-kick"></small><b id="r-title"></b><div class="tags" id="r-tags"></div>
+                      <div class="r-btns"><div id="r-btn"></div><div>Başka öner</div></div></div>
+                  </div>
+                </div>
+
+                <div class="bar">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+                  <span class="mid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/></svg></span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 20V12M12 20V5M18 20v-9"/></svg>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-      <figure class="phone" aria-label="MicroChoice uygulamasının Seçimler ekranı">
-        <img src="uygulama.jpg" alt="MicroChoice uygulamasında Yemek, Gardırop, Sinema, Plan, Aktivite ve Müzik kategorileri" width="585" height="1266">
-      </figure>
-    </section>
-
-    <section class="areas" aria-labelledby="areas-title">
-      <h2 id="areas-title">Günün her anında bir öneri</h2>
-      <ul class="area-list">
-        <li><svg aria-hidden="true" viewBox="2.96 4.11 46.08 46.08" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"> <path d="M9 35a17 17 0 0 1 34 0"/><circle cx="26" cy="15.2" r="2.4"/><line x1="5" y1="35" x2="47" y2="35"/><path d="M12 41.5h28"/> </svg><div><h3>Yemek</h3><p>Elindeki malzemelerle tarif bul ya da canının çektiği yemeği yakınında sunan restoranlara yol tarifi al.</p></div></li>
-        <li><svg aria-hidden="true" viewBox="1.46 1.01 21.09 21.09" fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"> <path d="M11 5.5a2.2 2.2 0 1 1 2.8 2.1c-1 .5-1.8 1.3-1.8 2.3v.6"/><path d="M12 10.5L3.2 17a1.5 1.5 0 0 0 1 2.8h15.6a1.5 1.5 0 0 0 1-2.8L12 10.5z"/> </svg><div><h3>Gardırop</h3><p>Kıyafetlerini fotoğrafla ekle; havaya ve gideceğin yere uygun kombini hazırlasın.</p></div></li>
-        <li><svg aria-hidden="true" viewBox="2.16 1.01 19.67 19.67" fill="none" stroke="currentColor" stroke-width="0.98" stroke-linecap="round" stroke-linejoin="round"> <circle cx="7" cy="5.5" r="2.8"/><circle cx="7" cy="5.5" r="0.8" fill="currentColor"/><circle cx="13.5" cy="5.5" r="2.8"/><circle cx="13.5" cy="5.5" r="0.8" fill="currentColor"/><rect x="3.5" y="9.5" width="11.5" height="9.5" rx="2"/><path d="M15 12.2l5.5-3.5v9l-5.5-3.5z" stroke-linejoin="round"/> </svg><div><h3>Sinema</h3><p>Ruh haline ve sevdiğin türlere göre film ya da dizi önerisi al, izleme listene ekle.</p></div></li>
-        <li><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"> <path d="M3 14V11a9 9 0 0 1 18 0v3"/> <rect x="3" y="13" width="4.5" height="8" rx="2"/> <rect x="16.5" y="13" width="4.5" height="8" rx="2"/> </svg><div><h3>Müzik</h3><p>Mutlu, hüzünlü ya da sporda: o anki moduna uyan gerçek, bilinen bir şarkı.</p></div></li>
-        <li><svg aria-hidden="true" viewBox="0.77 0.77 22.45 22.45" fill="none" stroke="currentColor" stroke-width="1.12" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="12" r="9.5"/><polygon points="16.5 7.5 11.5 11 7.5 16.5 12.5 13"/><polygon points="16.5 7.5 11.5 11 12.5 13" fill="currentColor"/> </svg><div><h3>Aktivite</h3><p>Evde mi dışarıda mı, kiminle ve hangi bütçeyle? Sana uygun bir fikir bulsun.</p></div></li>
-        <li><svg aria-hidden="true" viewBox="1.07 0.57 21.86 21.86" fill="none" stroke="currentColor" stroke-width="1.09" stroke-linecap="round" stroke-linejoin="round"> <rect x="3" y="4" width="18" height="17" rx="3"/><line x1="16" y1="2" x2="16" y2="5.5"/><line x1="8" y1="2" x2="8" y2="5.5"/><line x1="3" y1="9" x2="21" y2="9"/><circle cx="7.5" cy="12.5" r="0.9" fill="currentColor"/><circle cx="12" cy="12.5" r="0.9" fill="currentColor"/><circle cx="16.5" cy="12.5" r="0.9" fill="currentColor"/><circle cx="7.5" cy="16.5" r="0.9" fill="currentColor"/><circle cx="12" cy="16.5" r="0.9" fill="currentColor"/><circle cx="16.5" cy="16.5" r="0.9" fill="currentColor"/> </svg><div><h3>Plan</h3><p>Günlük planlarını takvimde tut, zamanı gelince hatırlatma al.</p></div></li>
-      </ul>
-      <div class="ai">
-        <h3>Aklındakini MicroChoice AI'a sor</h3>
-        <p>"Bugünümü planla" ya da "Bu akşam ne pişireyim?" diye yaz; hava durumunu, planlarını ve zevklerini dikkate alarak cevap versin.</p>
-      </div>
-    </section>
-
-    <section class="how" aria-labelledby="how-title">
-      <h2 id="how-title">Nasıl çalışır?</h2>
-      <ol class="steps">
-        <li><h3>Bir alan seç</h3><p>Yemek, gardırop, sinema, müzik, aktivite ya da plan.</p></li>
-        <li><h3>Birkaç soruyu cevapla</h3><p>Ruh hali, bütçe, hava gibi birkaç kısa seçim yeterli.</p></li>
-        <li><h3>Öneriyi al</h3><p>Beğenmezsen tek dokunuşla yenisini iste; beğendiklerin bir sonraki öneriyi şekillendirsin.</p></li>
-      </ol>
-    </section>
-  </main>
-
-  <section class="auth" id="auth" hidden>
-    <div class="box">
-      <h1 id="title">MicroChoice</h1>
-      <p id="text">Kontrol ediliyor...</p>
-      <form id="form" hidden>
-        <input id="p1" type="password" placeholder="Yeni şifre" autocomplete="new-password" minlength="6" required>
-        <input id="p2" type="password" placeholder="Yeni şifre (tekrar)" autocomplete="new-password" minlength="6" required>
-        <button id="save" type="submit">Şifreyi kaydet</button>
-      </form>
-      <div id="msg" role="status"></div>
     </div>
   </section>
 
-  <footer>
-    <div class="row">
-      <span>© 2026 MicroChoice</span>
-      <nav>
-        <a href="gizlilik/">Gizlilik Politikası</a>
-        <a href="mailto:destek@ORNEK.com">İletişim</a>
-      </nav>
+  <section class="block" id="gun">
+    <div class="wrap day">
+      <div class="intro">
+        <h2 class="big words grad">Günün her anında bir öneri</h2>
+        <p class="lead fade">Sabah ne giyeceğinden gece ne dinleyeceğine kadar, MicroChoice gün boyu yanında. Hava durumunu, planlarını ve zevkini dikkate alır.</p>
+      </div>
+      <div class="timeline" id="timeline">
+        <div class="track"><div class="fill" id="fill"></div></div>
+        <div class="item" style="--c:#26303A;--ic:#A9C1DA;--h:86px">
+          <time>08:30</time>
+          <span class="cap"><svg aria-hidden="true" viewBox="1.46 1.01 21.09 21.09" fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"> <path d="M11 5.5a2.2 2.2 0 1 1 2.8 2.1c-1 .5-1.8 1.3-1.8 2.3v.6"/><path d="M12 10.5L3.2 17a1.5 1.5 0 0 0 1 2.8h15.6a1.5 1.5 0 0 0 1-2.8L12 10.5z"/> </svg><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span>
+          <div class="card"><small>Gardırop</small><b>Yarın ne giysem?</b><p>Hava 12°C: lacivert kazak, açık renk kot, beyaz spor ayakkabı.</p></div>
+        </div>
+        <div class="item" style="--c:#3A2F27;--ic:#E2B486;--h:66px">
+          <time>12:30</time>
+          <span class="cap"><svg aria-hidden="true" viewBox="2.96 4.11 46.08 46.08" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"> <path d="M9 35a17 17 0 0 1 34 0"/><circle cx="26" cy="15.2" r="2.4"/><line x1="5" y1="35" x2="47" y2="35"/><path d="M12 41.5h28"/> </svg><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span>
+          <div class="card"><small>Yemek</small><b>Öğlen ne yesem?</b><p>Dolabındakilerle 25 dakikada menemen.</p></div>
+        </div>
+        <div class="item" style="--c:#3E2C25;--ic:#E9A877;--h:96px">
+          <time>15:00</time>
+          <span class="cap"><svg aria-hidden="true" viewBox="1.07 0.57 21.86 21.86" fill="none" stroke="currentColor" stroke-width="1.09" stroke-linecap="round" stroke-linejoin="round"> <rect x="3" y="4" width="18" height="17" rx="3"/><line x1="16" y1="2" x2="16" y2="5.5"/><line x1="8" y1="2" x2="8" y2="5.5"/><line x1="3" y1="9" x2="21" y2="9"/><circle cx="7.5" cy="12.5" r="0.9" fill="currentColor"/><circle cx="12" cy="12.5" r="0.9" fill="currentColor"/><circle cx="16.5" cy="12.5" r="0.9" fill="currentColor"/><circle cx="7.5" cy="16.5" r="0.9" fill="currentColor"/><circle cx="12" cy="16.5" r="0.9" fill="currentColor"/><circle cx="16.5" cy="16.5" r="0.9" fill="currentColor"/> </svg><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span>
+          <div class="card"><small>Plan</small><b>Bugün işin var mı?</b><p>16:00 diş randevun var, 15 dakika önce hatırlatırım.</p></div>
+        </div>
+        <div class="item" style="--c:#22382F;--ic:#9FD6BF;--h:76px">
+          <time>18:30</time>
+          <span class="cap"><svg aria-hidden="true" viewBox="0.77 0.77 22.45 22.45" fill="none" stroke="currentColor" stroke-width="1.12" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="12" r="9.5"/><polygon points="16.5 7.5 11.5 11 7.5 16.5 12.5 13"/><polygon points="16.5 7.5 11.5 11 12.5 13" fill="currentColor"/> </svg><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span>
+          <div class="card"><small>Aktivite</small><b>Akşam ne yapsak?</b><p>Arkadaşlarınla kaçış odası, orta bütçe.</p></div>
+        </div>
+        <div class="item" style="--c:#3A252D;--ic:#E7A3BA;--h:104px">
+          <time>21:00</time>
+          <span class="cap"><svg aria-hidden="true" viewBox="2.16 1.01 19.67 19.67" fill="none" stroke="currentColor" stroke-width="0.98" stroke-linecap="round" stroke-linejoin="round"> <circle cx="7" cy="5.5" r="2.8"/><circle cx="7" cy="5.5" r="0.8" fill="currentColor"/><circle cx="13.5" cy="5.5" r="2.8"/><circle cx="13.5" cy="5.5" r="0.8" fill="currentColor"/><rect x="3.5" y="9.5" width="11.5" height="9.5" rx="2"/><path d="M15 12.2l5.5-3.5v9l-5.5-3.5z" stroke-linejoin="round"/> </svg><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span>
+          <div class="card"><small>Sinema</small><b>Bu akşam ne izlesem?</b><p>Gözden kaçmış, puanı yüksek bir gerilim filmi.</p></div>
+        </div>
+        <div class="item" style="--c:#2C2938;--ic:#C3B1EC;--h:62px">
+          <time>23:00</time>
+          <span class="cap"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"> <path d="M3 14V11a9 9 0 0 1 18 0v3"/> <rect x="3" y="13" width="4.5" height="8" rx="2"/> <rect x="16.5" y="13" width="4.5" height="8" rx="2"/> </svg><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span>
+          <div class="card"><small>Müzik</small><b>Uyumadan ne dinlesem?</b><p>Sakin, Türkçe akustik bir şarkı.</p></div>
+        </div>
+      </div>
     </div>
-  </footer>
-</div>
+  </section>
+
+  <section class="statement">
+    <div class="wrap">
+      <p id="statement">Her gün onlarca küçük karar veriyoruz. Ne yesem, ne giysem, ne izlesem. Tek tek küçük ama hepsi birlikte yorucu. <span data-hl>MicroChoice bunları senin için tartar, sana tek ve net bir öneri sunar.</span> Sen sadece seç.</p>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap ai">
+      <div>
+        <h2 class="big words grad">Aklındakini MicroChoice AI'a sor</h2>
+        <p class="lead fade">"Bugünümü planla" ya da "Bu akşam ne pişireyim?" diye yaz. Hava durumunu, planlarını ve zevklerini bilerek cevap verir.</p>
+      </div>
+      <div class="chat" id="chat" aria-label="MicroChoice AI ile örnek bir konuşma">
+        <div class="msgs">
+        <div class="msg me" id="m1"><span id="m1t"></span></div>
+        <div class="msg bot" id="m2"><b>MicroChoice AI</b><span id="m2t"><span class="dots"><i></i><i></i><i></i></span></span></div>
+        <div class="msg bot quick" id="m3" style="background:none;border:0;padding:0"><span>Tarifi aç</span><span>Başka öner</span></div>
+        </div>
+        <div class="ask" aria-hidden="true"><span>MicroChoice AI'a bir şey sor</span><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></i></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="nasil">
+    <div class="wrap">
+      <h2 class="big words grad">Üç adımda karar ver</h2>
+      <ol class="steps" id="steps">
+        <li style="--i:0"><h3>Bir alan seç</h3><p>Yemek, gardırop, sinema, müzik, aktivite ya da plan.</p></li>
+        <li style="--i:1"><h3>Birkaç soruyu cevapla</h3><p>Ruh hali, bütçe, hava gibi birkaç kısa seçim yeterli.</p></li>
+        <li style="--i:2"><h3>Öneriyi al</h3><p>Beğenmezsen tek dokunuşla yenisini iste. Beğendiklerin bir sonraki öneriyi şekillendirir.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap">
+      <img src="logo.png" alt="" class="fade">
+      <h2 class="words grad">Kararsız kalma.</h2>
+      <p class="fade"><span class="soon"><i></i>Yakında App Store ve Google Play'de</span></p>
+    </div>
+  </section>
+</main>
+
+<section class="auth" id="auth" hidden>
+  <div class="box">
+    <h1 id="title">MicroChoice</h1>
+    <p id="text">Kontrol ediliyor...</p>
+    <form id="form" hidden>
+      <input id="p1" type="password" placeholder="Yeni şifre" autocomplete="new-password" minlength="6" required>
+      <input id="p2" type="password" placeholder="Yeni şifre (tekrar)" autocomplete="new-password" minlength="6" required>
+      <button id="save" type="submit">Şifreyi kaydet</button>
+    </form>
+    <div id="msg" role="status"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 MicroChoice</span>
+    <nav>
+      <a href="gizlilik/">Gizlilik Politikası</a>
+      <a href="mailto:microchoice.app@gmail.com">İletişim</a>
+    </nav>
+  </div>
+</footer>
 
 <script>
-/* Soru → cevap döngüsü (hareket azaltma tercihine saygılı) */
 (() => {
-  const pairs = [
-    ['Bu akşam ne izlesem?', 'Gözden kaçmış, puanı yüksek bir gerilim filmi'],
-    ['Öğlen ne yesem?', 'Dolabındakilerle 25 dakikada menemen'],
-    ['Yarın ne giysem?', 'Hava 12°C: lacivert kazak, açık renk kot, beyaz spor ayakkabı'],
-    ['Hafta sonu ne yapsak?', 'Arkadaşlarınla kaçış odası, orta bütçe'],
-    ['Şu an ne dinlesem?', 'Enerjik, Türkçe bir 2000\'ler hiti']
+  const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ICONS = {"Yemek": "<svg viewBox=\"2.96 4.11 46.08 46.08\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.95\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"M9 35a17 17 0 0 1 34 0\"/><circle cx=\"26\" cy=\"15.2\" r=\"2.4\"/><line x1=\"5\" y1=\"35\" x2=\"47\" y2=\"35\"/><path d=\"M12 41.5h28\"/> </svg>", "Kıyafet": "<svg viewBox=\"1.46 1.01 21.09 21.09\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.05\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"M11 5.5a2.2 2.2 0 1 1 2.8 2.1c-1 .5-1.8 1.3-1.8 2.3v.6\"/><path d=\"M12 10.5L3.2 17a1.5 1.5 0 0 0 1 2.8h15.6a1.5 1.5 0 0 0 1-2.8L12 10.5z\"/> </svg>", "Sinema": "<svg viewBox=\"2.16 1.01 19.67 19.67\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.98\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <circle cx=\"7\" cy=\"5.5\" r=\"2.8\"/><circle cx=\"7\" cy=\"5.5\" r=\"0.8\" fill=\"currentColor\"/><circle cx=\"13.5\" cy=\"5.5\" r=\"2.8\"/><circle cx=\"13.5\" cy=\"5.5\" r=\"0.8\" fill=\"currentColor\"/><rect x=\"3.5\" y=\"9.5\" width=\"11.5\" height=\"9.5\" rx=\"2\"/><path d=\"M15 12.2l5.5-3.5v9l-5.5-3.5z\" stroke-linejoin=\"round\"/> </svg>", "Plan": "<svg viewBox=\"1.07 0.57 21.86 21.86\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.09\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <rect x=\"3\" y=\"4\" width=\"18\" height=\"17\" rx=\"3\"/><line x1=\"16\" y1=\"2\" x2=\"16\" y2=\"5.5\"/><line x1=\"8\" y1=\"2\" x2=\"8\" y2=\"5.5\"/><line x1=\"3\" y1=\"9\" x2=\"21\" y2=\"9\"/><circle cx=\"7.5\" cy=\"12.5\" r=\"0.9\" fill=\"currentColor\"/><circle cx=\"12\" cy=\"12.5\" r=\"0.9\" fill=\"currentColor\"/><circle cx=\"16.5\" cy=\"12.5\" r=\"0.9\" fill=\"currentColor\"/><circle cx=\"7.5\" cy=\"16.5\" r=\"0.9\" fill=\"currentColor\"/><circle cx=\"12\" cy=\"16.5\" r=\"0.9\" fill=\"currentColor\"/><circle cx=\"16.5\" cy=\"16.5\" r=\"0.9\" fill=\"currentColor\"/> </svg>", "Aktivite": "<svg viewBox=\"0.77 0.77 22.45 22.45\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.12\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <circle cx=\"12\" cy=\"12\" r=\"9.5\"/><polygon points=\"16.5 7.5 11.5 11 7.5 16.5 12.5 13\"/><polygon points=\"16.5 7.5 11.5 11 12.5 13\" fill=\"currentColor\"/> </svg>", "Müzik": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"M3 14V11a9 9 0 0 1 18 0v3\"/> <rect x=\"3\" y=\"13\" width=\"4.5\" height=\"8\" rx=\"2\"/> <rect x=\"16.5\" y=\"13\" width=\"4.5\" height=\"8\" rx=\"2\"/> </svg>"};
+  const CAT = {
+    Yemek:    { label: 'Yemek',    sub: 'Bugün ne yemek istersin?',     c: '#3A2F27', ic: '#E2B486' },
+    'Kıyafet':{ label: 'Gardırop', sub: 'Günün kombini ne olsun?',      c: '#26303A', ic: '#A9C1DA' },
+    Sinema:   { label: 'Sinema',   sub: 'Moduna göre film/dizi',        c: '#3A252D', ic: '#E7A3BA' },
+    Plan:     { label: 'Plan',     sub: 'Bugün işin var mı?',           c: '#3E2C25', ic: '#E9A877' },
+    Aktivite: { label: 'Aktivite', sub: 'Vaktini nasıl değerlendirelim?', c: '#22382F', ic: '#9FD6BF' },
+    'Müzik':  { label: 'Müzik',    sub: 'Moduna göre bir ritim',        c: '#2C2938', ic: '#C3B1EC' }
+  };
+  const icon = (k) => ICONS[k].replace('<svg ', '<svg aria-hidden="true" ');
+  const vars = (k) => `--c:${CAT[k].c};--ic:${CAT[k].ic}`;
+  const $ = (s) => document.querySelector(s);
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  if (document.getElementById('landing').hidden) return;
+
+  /* Kelimeleri böl */
+  document.querySelectorAll('.words').forEach((el) => {
+    let i = 0;
+    const walk = (node) => {
+      [...node.childNodes].forEach((n) => {
+        if (n.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach((part) => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+            const s = document.createElement('span'); s.className = 'w'; s.style.setProperty('--i', i++); s.textContent = part; frag.appendChild(s);
+          });
+          n.replaceWith(frag);
+        } else if (n.nodeType === 1 && n.tagName !== 'BR') walk(n);
+      });
+    };
+    walk(el);
+  });
+
+  /* Kaydırınca beliren öğeler */
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('in'); io.unobserve(e.target);
+    });
+  }, { rootMargin: '0px 0px -12% 0px' });
+  document.querySelectorAll('.words:not([data-auto]), .fade:not([data-delay]), .steps').forEach((el) => io.observe(el));
+  requestAnimationFrame(() => {
+    document.querySelectorAll('[data-auto]').forEach((el) => el.classList.add('in'));
+    document.querySelectorAll('[data-delay]').forEach((el) => setTimeout(() => el.classList.add('in'), +el.dataset.delay));
+    setTimeout(() => $('#rise').classList.add('in'), 650);
+  });
+
+  /* Gün çizelgesi */
+  const itemIO = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); itemIO.unobserve(e.target); } });
+  }, { rootMargin: '0px 0px -18% 0px' });
+  const items = [...document.querySelectorAll('.item')];
+  items.forEach((el) => itemIO.observe(el));
+
+  /* Kaydırdıkça aydınlanan cümle */
+  const st = $('#statement');
+  const words = [];
+  (function splitStatement(node, hl) {
+    [...node.childNodes].forEach((n) => {
+      if (n.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach((part) => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+          const s = document.createElement('span'); s.className = 's' + (hl ? ' hl' : ''); s.textContent = part; frag.appendChild(s); words.push(s);
+        });
+        n.replaceWith(frag);
+      } else if (n.nodeType === 1) splitStatement(n, n.hasAttribute('data-hl'));
+    });
+  })(st, false);
+
+  /* Kaydırma etkileri */
+  const nav = $('#nav'), tilt = $('#tilt'), fill = $('#fill'), tl = $('#timeline');
+  let ticking = false;
+  const onScroll = () => {
+    ticking = false;
+    const vh = innerHeight, y = scrollY;
+    nav.classList.toggle('solid', y > 20);
+    if (!REDUCE) {
+      const p = Math.min(1, y / (vh * 0.55));
+      tilt.style.transform = `rotateX(${(1 - p) * 18}deg) scale(${0.93 + p * 0.07})`;
+    }
+    const r = tl.getBoundingClientRect();
+    const tp = Math.max(0, Math.min(1, (vh * 0.62 - r.top) / r.height));
+    fill.style.transform = `scaleY(${REDUCE ? 1 : tp})`;
+    const lineY = r.top + tp * r.height;
+    items.forEach((it) => { const ir = it.getBoundingClientRect(); it.classList.toggle('done', REDUCE || lineY > ir.top + 22); });
+    const sr = st.getBoundingClientRect();
+    const sp = REDUCE ? 1 : Math.max(0, Math.min(1, (vh * 0.85 - sr.top) / (sr.height + vh * 0.35)));
+    const lit = sp * words.length * 1.15;
+    words.forEach((w, i) => { w.style.opacity = i < lit ? 1 : 0.14; });
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  addEventListener('resize', onScroll);
+  onScroll();
+
+  /* Telefondaki canlı uygulama */
+  const ORDER = ['Yemek', 'Kıyafet', 'Sinema', 'Plan', 'Aktivite', 'Müzik'];
+  const tiles = $('#tiles');
+  tiles.innerHTML = ORDER.map((k, i) => `<div class="tile" data-k="${k}" style="${vars(k)};--i:${i}">${icon(k)}<b>${CAT[k].label}</b><small>${CAT[k].sub}</small></div>`).join('');
+  const SETS = [
+    { k: 'Sinema', q: [['Bu akşam nasıl hissediyorsun?', ['Neşeli', 'Sakin', 'Gergin', 'Romantik'], 2], ['Kiminle izliyorsun?', ['Yalnız', 'Arkadaşlarla', 'Sevgiliyle'], 1]],
+      r: ['Bu akşam için', 'Gözden kaçmış, puanı yüksek bir gerilim filmi', ['Gerilim', '2 saat', 'Puan 8,1'], 'İzleme listeme ekle'] },
+    { k: 'Yemek', q: [['Ne kadar vaktin var?', ['15 dk', '30 dk', '1 saat'], 1], ['Canın ne çekiyor?', ['Hafif', 'Doyurucu', 'Tatlı'], 1]],
+      r: ['Dolabındakilerle', 'Fırında sebzeli tavuk', ['30 dakika', '4 kişilik', 'Kolay'], 'Tarifi aç'] },
+    { k: 'Müzik', q: [['Modun nasıl?', ['Mutlu', 'Hüzünlü', 'Enerjik', 'Sakin'], 2], ['Hangi dilde?', ['Türkçe', 'Yabancı', 'Fark etmez'], 0]],
+      r: ['Şu an için', 'Enerjik bir 2000\'ler Türkçe pop şarkısı', ['Pop', 'Türkçe', 'Enerjik'], 'Dinlemeye başla'] }
   ];
-  const q = document.getElementById('q');
-  const a = document.getElementById('a');
-  const at = document.getElementById('a-text');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let i = 0;
-  if (!q || document.getElementById('landing').hidden) return;
-  setInterval(() => {
-    if (document.hidden) return;
-    i = (i + 1) % pairs.length;
-    if (reduce) { q.textContent = pairs[i][0]; at.textContent = pairs[i][1]; return; }
-    q.classList.add('out'); a.classList.add('out');
-    setTimeout(() => {
-      q.textContent = pairs[i][0]; at.textContent = pairs[i][1];
-      q.classList.remove('out'); a.classList.remove('out');
-    }, 360);
-  }, 3600);
+  const home = $('#sc-home'), qs = $('#sc-q'), go = $('#go'), result = $('#result');
+  const fillQ = (el, [text, opts]) => {
+    el.classList.remove('on');
+    el.querySelector('p').textContent = text;
+    el.querySelector('.chips').innerHTML = opts.map((o, i) => `<span class="chip" style="--i:${i}">${o}</span>`).join('');
+  };
+  let running = false, visible = false;
+  async function cycle() {
+    if (running) return; running = true;
+    let n = 0;
+    while (visible) {
+      const s = SETS[n % SETS.length]; n++;
+      const C = CAT[s.k];
+      home.className = 'scene'; qs.className = 'scene off';
+      tiles.querySelectorAll('.tile').forEach((t) => t.classList.remove('on', 'press'));
+      await sleep(250);
+      tiles.querySelectorAll('.tile').forEach((t) => t.classList.add('on'));
+      await sleep(1700);
+      const tile = tiles.querySelector(`[data-k="${s.k}"]`);
+      tile.classList.add('press'); await sleep(380);
+      qs.style.cssText = vars(s.k);
+      $('#q-cat').innerHTML = icon(s.k) + C.label;
+      fillQ($('#q1'), s.q[0]); fillQ($('#q2'), s.q[1]);
+      go.className = 'go'; result.className = 'result';
+      $('#poster').innerHTML = icon(s.k);
+      $('#r-kick').textContent = s.r[0]; $('#r-title').textContent = s.r[1];
+      $('#r-tags').innerHTML = s.r[2].map((t) => `<span>${t}</span>`).join('');
+      $('#r-btn').textContent = s.r[3];
+      home.className = 'scene left'; qs.className = 'scene';
+      await sleep(450); $('#q1').classList.add('on');
+      await sleep(1000); $('#q1').querySelectorAll('.chip')[s.q[0][2]].classList.add('sel');
+      await sleep(550); $('#q2').classList.add('on');
+      await sleep(1000); $('#q2').querySelectorAll('.chip')[s.q[1][2]].classList.add('sel');
+      await sleep(450); go.classList.add('on');
+      await sleep(650); go.classList.add('press');
+      await sleep(250); go.className = 'go'; result.classList.add('on');
+      await sleep(3600);
+      result.className = 'result';
+      await sleep(350);
+    }
+    running = false;
+  }
+  if (REDUCE) {
+    tiles.querySelectorAll('.tile').forEach((t) => t.classList.add('on'));
+  } else {
+    new IntersectionObserver((e) => { visible = e[0].isIntersecting && !document.hidden; if (visible) setTimeout(cycle, 900); }, { threshold: 0.25 }).observe($('#screen'));
+    document.addEventListener('visibilitychange', () => { if (document.hidden) visible = false; });
+  }
+
+  /* MicroChoice AI sohbeti */
+  const chat = $('#chat');
+  const type = async (el, text, speed) => { el.classList.add('caret'); for (const ch of text) { el.textContent += ch; await sleep(speed); } el.classList.remove('caret'); };
+  const runChat = async () => {
+    const m1 = $('#m1'), m2 = $('#m2'), m3 = $('#m3'), t1 = $('#m1t'), t2 = $('#m2t');
+    const A = 'Bu akşam ne pişireyim?';
+    const B = 'Hava serin ve dolabında tavuk var. 30 dakikada fırında sebzeli tavuk öneririm. Tarifi açayım mı?';
+    if (REDUCE) { t1.textContent = A; t2.textContent = B; [m1, m2, m3].forEach((m) => m.classList.add('on')); return; }
+    m1.classList.add('on'); await type(t1, A, 45);
+    await sleep(400); m2.classList.add('on');
+    await sleep(1300); t2.textContent = ''; await type(t2, B, 18);
+    await sleep(300); m3.classList.add('on');
+  };
+  new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); runChat(); } }, { threshold: 0.4 }).observe(chat);
 })();
 </script>
 
@@ -271,7 +627,7 @@
   const query = new URLSearchParams(location.search);
   const type = hash.get('type');
   const error = hash.get('error_description') || query.get('error_description');
-  if (!type && !error) return; // normal ziyaret: tanıtım sayfası
+  if (!type && !error) return;
 
   document.getElementById('landing').hidden = true;
   document.getElementById('auth').hidden = false;
