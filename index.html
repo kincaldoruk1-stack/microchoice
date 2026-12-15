@@ -510,12 +510,8 @@
     .rail button.cur b { background: var(--ic); }
     .pin-phone { order: 1; flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; margin: 14px 0 12px; }
     .pin-phone::before { width: 420px; height: 420px; }
-    .pin-phone .phone { width: clamp(136px, calc((100vh - 370px) * .46 - 8px), 280px); width: clamp(136px, calc((100svh - 370px) * .46 - 8px), 280px);
-      border-radius: 36px; padding: 8px; }
-    .pin-phone .screen { border-radius: 29px; }
-    .pin-phone .island { top: 7px; width: 62px; height: 18px; margin-left: -31px; }
-    .pin-phone .sbar { height: 30px; font-size: 10.5px; padding: 2px 16px 0 22px; }
-    .pin-phone .sbar svg { transform: scale(.8); }
+    /* Bilgisayardaki telefonun birebir aynısı, ekrana göre ölçeklenir */
+    .pin-phone .phone { width: 330px; border-radius: 52px; zoom: var(--pz, .7); }
     .fx-stack { order: 2; display: grid; flex: none; min-height: 178px; }
     .fx { align-self: start; padding: 0; border: 0; }
     .fx-shot-wrap, .fx ul, .fx-tag { display: none; }
@@ -525,8 +521,6 @@
     .prem-shot { display: none; }
   }
   @media (max-width: 900px) and (max-height: 700px) {
-    .pin-phone .island { width: 40px; margin-left: -20px; }
-    .pin-phone .sbar { padding: 2px 12px 0 16px; }
     .fx-stack { min-height: 150px; }
     .fx p { font-size: 14.5px; }
     .pin-grid { padding-top: 76px; }
@@ -1036,6 +1030,13 @@
     const top = pin.getBoundingClientRect().top + scrollY;
     scrollTo({ top: top + ((i + .4) / FN) * (pin.offsetHeight - innerHeight), behavior: REDUCE ? 'auto' : 'smooth' });
   }));
+  const fitPhone = () => {
+    const ph = pin.querySelector('.pin-phone');
+    if (DESK.matches) { ph.style.removeProperty('--pz'); return; }
+    const w = Math.max(136, Math.min(280, (innerHeight - 360) * .46 - 6));
+    ph.style.setProperty('--pz', (w / 330).toFixed(3));
+  };
+  fitPhone(); addEventListener('resize', fitPhone);
   fShow(0); pinScroll();
 
   /* MicroChoice AI sohbeti */
