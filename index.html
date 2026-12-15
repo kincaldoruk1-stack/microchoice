@@ -4,13 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MicroChoice: Küçük kararlar, kolay seçimler</title>
-<meta name="description" content="MicroChoice; ne yiyeceğine, ne izleyeceğine, ne giyeceğine karar vermeni kolaylaştıran kişisel karar asistanı. Yakında App Store ve Google Play'de.">
+<meta name="description" content="MicroChoice; ne yiyeceğine, ne izleyeceğine, ne giyeceğine karar vermeni kolaylaştıran kişisel karar asistanı. Şimdi App Store'da.">
 <meta name="theme-color" content="#0E0B10">
 <link rel="icon" type="image/png" href="favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="apple-itunes-app" content="app-id=6845971292">
+<link rel="preload" href="fonts/mona-sans-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  @font-face { font-family: 'Mona Sans'; font-style: normal; font-display: swap; font-weight: 200 900; font-stretch: 75% 125%;
+    src: url(fonts/mona-sans-latin-ext-standard-normal.woff2) format('woff2');
+    unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+  @font-face { font-family: 'Mona Sans'; font-style: normal; font-display: swap; font-weight: 200 900; font-stretch: 75% 125%;
+    src: url(fonts/mona-sans-latin-standard-normal.woff2) format('woff2');
+    unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+  @property --glow { syntax: '<color>'; inherits: true; initial-value: #C3B1EC; }
   :root {
     --bg: #0E0B10;
     --panel: #17121A;
@@ -28,7 +34,7 @@
   html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
   body {
     margin: 0; background: var(--bg); color: var(--text);
-    font: 400 17px/1.6 'Geist', system-ui, sans-serif;
+    font: 400 17px/1.6 'Mona Sans', system-ui, sans-serif;
     overflow-x: clip;
   }
   a { color: inherit; }
@@ -89,7 +95,7 @@
   @keyframes pulse { 50% { box-shadow: 0 0 0 8px rgba(196, 111, 138, 0); } }
 
   /* Telefon sahnesi */
-  .stage { position: relative; margin: 64px auto 0; height: 720px; perspective: 1400px; }
+  .stage { position: relative; margin: 64px auto 0; perspective: 1400px; }
   .stage::before { content: ""; position: absolute; left: 50%; top: 40%; width: 640px; height: 420px; transform: translate(-50%, -50%);
     background: radial-gradient(closest-side, rgba(110, 42, 68, .7), transparent); filter: blur(30px); z-index: -1; }
   .tilt { width: 330px; margin: 0 auto; transform-origin: 50% 0; will-change: transform; }
@@ -99,6 +105,68 @@
     box-shadow: 0 0 0 1px rgba(233, 201, 211, .14), 0 50px 100px -30px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(255, 255, 255, .08); }
   .screen { position: relative; width: 100%; height: 100%; border-radius: 44px; overflow: hidden; background: #121215; text-align: left; }
   .island { position: absolute; top: 10px; left: 50%; width: 96px; height: 28px; margin-left: -48px; border-radius: 20px; background: #000; z-index: 5; }
+
+  /* Gerçek uygulama ekranları */
+  .phone { height: auto; }
+  .screen { height: auto; background: #18141C; }
+  .sbar { height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 4px 26px 0 30px; font-size: 14px; font-weight: 700; color: #fff; }
+  .sbar .sic { display: flex; gap: 5px; align-items: center; }
+  .shots { position: relative; aspect-ratio: 700 / 1517; }
+  .shots img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transform: translateX(18px) scale(.985);
+    transition: opacity .55s var(--ease), transform .65s var(--ease); }
+  .shots img.on { opacity: 1; transform: none; z-index: 2; }
+  .shots img.out { opacity: 0; transform: translateX(-18px) scale(.985); z-index: 1; }
+  .tap { position: absolute; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; background: rgba(255, 255, 255, .28);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, .35); opacity: 0; transform: scale(.4); pointer-events: none; z-index: 6; }
+  .tap.go { animation: tap .62s var(--ease) forwards; }
+  @keyframes tap { 0% { opacity: 0; transform: scale(.4); } 35% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.5); } }
+  .shot-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 30px auto 0; max-width: 560px; position: relative; z-index: 3; }
+  .shot-tabs button { font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); background: rgba(23, 18, 26, .7); border: 1px solid var(--line);
+    border-radius: 999px; padding: 8px 14px; min-height: 36px; cursor: pointer; transition: color .25s, background .25s, border-color .25s; }
+  .shot-tabs button[aria-selected="true"] { color: #fff; background: var(--murdum); border-color: rgba(233, 201, 211, .25); }
+  .shot-tabs button:focus-visible, .store:focus-visible, .faq summary:focus-visible { outline: 2px solid var(--pudra); outline-offset: 3px; }
+
+  .store { display: inline-flex; align-items: center; gap: 10px; margin-top: 28px; padding: 14px 24px; border-radius: 999px; text-decoration: none;
+    font-weight: 700; font-size: 16px; color: #fff; background: linear-gradient(135deg, #A14A68, #6E2A44); box-shadow: 0 12px 30px -10px rgba(161, 74, 104, .7);
+    transition: transform .2s var(--ease), box-shadow .2s; }
+  .store:hover { transform: translateY(-2px); box-shadow: 0 16px 36px -10px rgba(161, 74, 104, .85); }
+  .small-note { margin-top: 12px; font-size: 13px; color: var(--muted); }
+
+  /* Özellikler */
+  .intro.center { text-align: center; max-width: 720px; margin: 0 auto; }
+  .phone.sm { width: 300px; border-radius: 50px; padding: 10px; margin: 0 auto; }
+  .phone.sm .screen { border-radius: 40px; }
+
+  /* Premium */
+  .prem { display: grid; grid-template-columns: 1fr 320px; gap: 64px; align-items: center; }
+  .prem-list { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 14px; }
+  .prem-list li { display: flex; flex-direction: column; padding: 14px 18px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); }
+  .prem-list b { font-size: 16px; }
+  .prem-list span { font-size: 14px; color: var(--muted); margin-top: 2px; }
+  .prices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; }
+  .price { padding: 18px; border-radius: 20px; border: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; gap: 2px; }
+  .price.best { border-color: rgba(196, 111, 138, .55); background: linear-gradient(160deg, rgba(110, 42, 68, .45), var(--panel)); }
+  .price small { font-size: 13px; color: var(--pudra); font-weight: 600; }
+  .price b { font-size: 28px; letter-spacing: -.02em; }
+  .price span { font-size: 13px; color: var(--muted); }
+  .note { margin-top: 16px; font-size: 13px; line-height: 1.55; color: var(--muted); }
+
+  /* SSS */
+  .faq { max-width: 760px; }
+  .qa { margin-top: 36px; display: grid; gap: 10px; }
+  .qa details { border-radius: 18px; background: var(--panel); border: 1px solid var(--line); padding: 0 20px; }
+  .qa summary { cursor: pointer; list-style: none; padding: 18px 28px 18px 0; font-weight: 600; font-size: 16px; position: relative; }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa summary::after { content: "+"; position: absolute; right: 0; top: 50%; transform: translateY(-50%); font-size: 22px; color: var(--gul); transition: transform .25s var(--ease); }
+  .qa details[open] summary::after { transform: translateY(-50%) rotate(45deg); }
+  .qa details p { margin: 0 0 18px; color: var(--muted); line-height: 1.6; }
+  .qa a { color: var(--pudra); }
+
+  @media (max-width: 900px) {
+    .prem { grid-template-columns: 1fr; gap: 40px; }
+    .prem-shot { order: -1; }
+    .phone.sm { width: 250px; }
+  }
 
   .scene { position: absolute; inset: 0; padding: 52px 16px 84px; transition: opacity .45s var(--ease), transform .45s var(--ease); }
   .scene.off { opacity: 0; transform: translateX(24px); pointer-events: none; }
@@ -154,6 +222,57 @@
   .r-btns { display: grid; grid-template-columns: 1fr auto; gap: 8px; white-space: nowrap; }
   .r-btns div { padding: 12px 10px; border-radius: 14px; text-align: center; font-size: 12px; font-weight: 600; background: var(--kil); color: #fff; }
   .r-btns div + div { background: #2A2830; color: #D7D0DA; padding: 12px 14px; }
+
+
+  /* Özellikler: kaydırdıkça değişen sabit sahne */
+  .feats { padding-bottom: 40px; }
+  .pin { position: relative; height: calc(var(--n) * 78vh + 100vh); margin-top: 24px; }
+  .pin-stage { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; overflow: hidden; }
+  .pin-stage::before { content: ""; position: absolute; right: -10%; top: 50%; width: 900px; height: 900px; transform: translateY(-50%); pointer-events: none;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--glow) 16%, transparent), transparent 70%); transition: --glow .9s var(--ease); }
+  .pin-grid { position: relative; width: 100%; display: grid; grid-template-columns: 150px 1fr 360px; gap: 64px; align-items: center; padding-top: 40px; }
+  .rail { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .rail button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 14px; width: 100%; padding: 7px 0;
+    font-size: 15px; color: var(--muted); transition: color .35s var(--ease); }
+  .rail button:hover { color: var(--text); }
+  .rail button:focus-visible { outline: 2px solid var(--pudra); outline-offset: 4px; border-radius: 6px; }
+  .rail i { position: relative; flex: none; width: 2px; height: 24px; border-radius: 2px; background: rgba(233, 201, 211, .14); overflow: hidden; }
+  .rail b { position: absolute; inset: 0; background: var(--ic); transform-origin: 50% 0; transform: scaleY(var(--f, 0)); }
+  .rail .cur { color: var(--text); font-weight: 600; }
+  .fx-stack { display: grid; }
+  .fx { grid-area: 1 / 1; align-self: center; pointer-events: none; }
+  .fx.on { pointer-events: auto; }
+  .fx > :not(.fx-shot-wrap) { opacity: 0; transform: translateY(28px); filter: blur(8px);
+    transition: opacity .55s var(--ease), transform .75s var(--ease), filter .55s var(--ease); transition-delay: calc(var(--k) * 25ms); }
+  .fx.on > :not(.fx-shot-wrap) { opacity: 1; transform: none; filter: none; transition-delay: calc(var(--k) * 75ms + 140ms); }
+  .fx.out > :not(.fx-shot-wrap) { opacity: 0; transform: translateY(-24px); }
+  .fx-shot-wrap { display: none; }
+  .fx-tag { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--ic); padding: 7px 13px;
+    border-radius: 999px; background: color-mix(in srgb, var(--ic) 12%, transparent); border: 1px solid color-mix(in srgb, var(--ic) 22%, transparent); }
+  .fx-tag svg { width: 16px; height: 16px; }
+  .fx h3 { font-weight: 600; font-size: clamp(34px, 3.8vw, 54px); line-height: 1.04; letter-spacing: -.04em; margin: 22px 0 16px; max-width: 16ch; text-wrap: balance;
+    background: linear-gradient(180deg, #FFFFFF 30%, rgba(233, 201, 211, .7) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .06em; }
+  .fx p { color: var(--muted); font-size: 18px; line-height: 1.6; max-width: 30em; margin: 0; text-wrap: pretty; }
+  .fx ul { list-style: none; padding: 0; margin: 26px 0 0; display: grid; gap: 0; max-width: 30em; }
+  .fx li { position: relative; padding: 12px 0 12px 22px; font-size: 16px; color: var(--text); border-top: 1px solid var(--line); }
+  .fx li::before { content: ""; position: absolute; left: 2px; top: 1.15em; width: 7px; height: 7px; border-radius: 50%; background: var(--ic); }
+  .pin-phone { position: relative; display: flex; justify-content: center; perspective: 1600px; }
+  .pin-phone::before { content: ""; position: absolute; left: 50%; top: 50%; width: 560px; height: 560px; transform: translate(-50%, -50%); z-index: -1;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--glow) 42%, transparent), transparent); filter: blur(30px); transition: --glow .9s var(--ease); }
+  .pin-tilt { transition: transform .25s linear; will-change: transform; }
+  .pin-phone .phone { width: min(330px, calc((100vh - 150px) * .45)); border-radius: 52px; }
+  /* iOS'taki gibi: yeni ekran sağdan kayarak gelir, eskisi sola kayıp kararır */
+  #feat-shots img { opacity: 0; transform: translateX(100%); filter: none; transition: none; z-index: 0; }
+  #feat-shots img.on { opacity: 1; transform: none; z-index: 2; box-shadow: -18px 0 40px rgba(0, 0, 0, .45);
+    transition: transform .62s cubic-bezier(.32, .72, 0, 1); }
+  #feat-shots img.out { opacity: 1; transform: translateX(-28%); filter: brightness(.45); z-index: 1;
+    transition: transform .62s cubic-bezier(.32, .72, 0, 1), filter .62s ease; }
+
+
+  @media (prefers-reduced-motion: reduce) {
+    .fx > :not(.fx-shot-wrap), .fx-shot-wrap { filter: none !important; transform: none !important; }
+    .fx-shot-wrap { opacity: 1 !important; }
+  }
 
   /* Bölümler */
   section.block { padding: 120px 0; }
@@ -254,7 +373,7 @@
   .contact p { margin: 0 0 18px; color: var(--muted); font-size: 15px; }
   .contact .mail { display: block; padding: 14px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); font-size: 17px; font-weight: 500; color: var(--pudra); word-break: break-all; user-select: all; }
   .contact .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
-  .contact .acts a, .contact .acts button { display: block; padding: 12px; border-radius: 12px; border: 0; font: 600 15px 'Geist', sans-serif; text-decoration: none; cursor: pointer; }
+  .contact .acts a, .contact .acts button { display: block; padding: 12px; border-radius: 12px; border: 0; font: 600 15px 'Mona Sans', sans-serif; text-decoration: none; cursor: pointer; }
   .contact .copy { background: #2A2430; color: var(--text); }
   .contact .send { background: var(--kil); color: #fff; }
   .contact .close { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border-radius: 50%; border: 0; background: transparent; color: var(--muted); font-size: 22px; line-height: 1; cursor: pointer; }
@@ -266,7 +385,7 @@
   .auth h1 { font-weight: 600; font-size: 26px; letter-spacing: -.02em; margin: 0 0 10px; }
   .auth p { color: var(--muted); font-size: 15px; margin: 0 0 18px; }
   .auth input { width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid #3c3440; background: var(--bg); color: var(--text); font: inherit; font-size: 16px; margin-bottom: 10px; }
-  .auth button { width: 100%; padding: 13px; border: 0; border-radius: 12px; background: var(--kil); color: #fff; font: 600 16px 'Geist', sans-serif; cursor: pointer; }
+  .auth button { width: 100%; padding: 13px; border: 0; border-radius: 12px; background: var(--kil); color: #fff; font: 600 16px 'Mona Sans', sans-serif; cursor: pointer; }
   .auth button:disabled { opacity: .6; }
   #msg { margin-top: 12px; font-size: 14px; color: #E3A0A0; min-height: 1em; }
 
@@ -277,7 +396,7 @@
   }
   @media (max-width: 520px) {
     .hero { padding-top: 120px; }
-    .stage { margin-top: 48px; height: 600px; }
+    .stage { margin-top: 48px; }
     .tilt { zoom: .84; }
     section.block { padding: 88px 0; }
     .statement { padding: 96px 0; }
@@ -286,8 +405,131 @@
     .card { margin-left: 10px; padding: 12px 14px 14px; }
     .nav nav a.hide-m { display: none; }
   }
+
+  /* ===== Elit görünüm ===== */
+  :root { --bg: #0B090C; --text: #F6F1F4; --muted: #9B919E; --line: rgba(233, 201, 211, .08); --panel: #141016; }
+  body { font: 400 17px/1.62 'Mona Sans', system-ui, sans-serif; font-stretch: 100%; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; letter-spacing: -.003em; }
+  h1, h2, h3, .statement p { font-stretch: 108%; }
+  .nav .wrap { height: 72px; }
+  .nav nav { align-items: center; gap: 28px; }
+  .nav nav a { font-size: 14px; letter-spacing: 0; }
+  .nav .nav-get { color: #140F16 !important; background: #F6F1F4; padding: 7px 15px; border-radius: 999px; font-weight: 600; transition: background .2s; }
+  .nav .nav-get:hover { background: #fff; }
+  .beams::after { opacity: .32; }
+  .hero { padding-top: 168px; }
+  .hero h1 { font-weight: 560; font-size: clamp(48px, 8.2vw, 112px); line-height: 1; letter-spacing: -.048em; }
+  .hero .sub { font-size: clamp(18px, 1.9vw, 21px); max-width: 30em; color: #ABA1AE; margin-top: 30px; }
+  .grad .w, .grad-text { background: linear-gradient(180deg, #FFFFFF 25%, rgba(233, 201, 211, .66) 100%); -webkit-background-clip: text; background-clip: text; }
+
+  .store { gap: 10px; margin-top: 34px; padding: 15px 26px 15px 22px; font-weight: 600; font-size: 16px; letter-spacing: -.005em;
+    color: #140F16; background: #F6F1F4; box-shadow: 0 0 0 1px rgba(255, 255, 255, .5) inset, 0 18px 50px -18px rgba(196, 111, 138, .75); }
+  .store svg { margin-top: -3px; }
+  .store:hover { background: #fff; box-shadow: 0 0 0 1px #fff inset, 0 22px 60px -16px rgba(196, 111, 138, .9); }
+  .small-note { font-size: 13px; letter-spacing: .01em; margin-top: 14px; }
+
+  section.block { padding: 150px 0; }
+  .eyebrowless h2, h2.big { font-weight: 540; font-size: clamp(38px, 5.6vw, 72px); line-height: 1.02; letter-spacing: -.045em; max-width: 15ch; }
+  .intro.center h2.big { margin-left: auto; margin-right: auto; }
+  .lead { font-size: 19px; line-height: 1.6; color: var(--muted); }
+  .intro.center .lead { margin-left: auto; margin-right: auto; }
+
+  .fx-tag { font-size: 13px; font-weight: 550; letter-spacing: .005em; padding: 6px 12px; }
+  .fx h3 { font-weight: 540; font-size: clamp(36px, 4vw, 58px); line-height: 1.02; letter-spacing: -.045em; max-width: 14ch; }
+  .fx p { font-size: 18px; color: #A79DAA; }
+  .fx li { font-size: 15.5px; color: #E6DEE3; padding: 13px 0 13px 22px; }
+  .rail button { font-size: 14px; letter-spacing: .005em; padding: 8px 0; }
+  .rail .cur { font-weight: 550; }
+
+  .card { background: rgba(255, 255, 255, .025); border-color: rgba(233, 201, 211, .07); border-radius: 20px; }
+  .card b { font-weight: 560; letter-spacing: -.015em; }
+  .item time { letter-spacing: .02em; }
+
+  .statement p { font-weight: 540; letter-spacing: -.04em; line-height: 1.14; max-width: 21ch; }
+
+  .chat { background: linear-gradient(180deg, rgba(110, 42, 68, .18), rgba(20, 16, 22, .9)); border-radius: 30px; }
+  .msg { font-size: 15px; }
+
+  .steps { gap: 40px; margin-top: 64px; }
+  .steps h3 { font-weight: 560; font-size: 23px; letter-spacing: -.03em; font-stretch: 104%; }
+  .steps li::after { letter-spacing: .04em; }
+
+  .qa { margin-top: 44px; gap: 0; }
+  .qa details { background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 0; }
+  .qa details:first-child { border-top: 1px solid var(--line); }
+  .qa summary { padding: 24px 40px 24px 0; font-weight: 500; font-size: 18px; letter-spacing: -.015em; }
+  .qa summary::after { content: ""; width: 14px; height: 14px; right: 4px; color: var(--pudra);
+    background: linear-gradient(currentColor 0 0) center / 14px 1.5px no-repeat, linear-gradient(currentColor 0 0) center / 1.5px 14px no-repeat; transition: transform .35s var(--ease); }
+  .qa details[open] summary::after { transform: translateY(-50%) rotate(135deg); }
+  .qa details p { margin: -4px 0 24px; font-size: 16px; max-width: 40em; }
+
+  .prem { gap: 96px; }
+  .prem-list { gap: 0; margin-top: 36px; }
+  .prem-list li { background: none; border: 0; border-radius: 0; border-top: 1px solid var(--line); padding: 16px 0; display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: baseline; }
+  .prem-list li:last-child { border-bottom: 1px solid var(--line); }
+  .prem-list b { font-weight: 550; font-size: 16px; }
+  .prem-list span { margin: 0; font-size: 14px; text-align: right; }
+  .prices { gap: 14px; margin-top: 32px; }
+  .price { padding: 22px 22px 20px; border-radius: 24px; background: rgba(255, 255, 255, .02); gap: 4px; }
+  .price.best { background: linear-gradient(160deg, rgba(110, 42, 68, .32), rgba(255, 255, 255, .02)); border-color: rgba(196, 111, 138, .45); }
+  .price small { font-weight: 550; letter-spacing: .01em; }
+  .price b { font-weight: 520; font-size: 38px; letter-spacing: -.04em; font-stretch: 108%; line-height: 1.1; }
+  .note { line-height: 1.6; }
+  @media (max-width: 520px) { .prem-list li { grid-template-columns: 1fr; gap: 2px; } .prem-list span { text-align: left; } .price b { font-size: 30px; } }
+  .final { padding: 190px 0 160px; }
+  .final h2 { font-weight: 540; font-size: clamp(48px, 8vw, 104px); letter-spacing: -.05em; }
+  .final-lead { margin: 20px auto 0 !important; text-align: center; }
+  footer { font-size: 13px; }
+  footer a, .linkbtn { color: var(--muted); }
+  footer a:hover, .linkbtn:hover { color: var(--text); text-decoration: none; }
+  @media (max-width: 520px) {
+    .hero { padding-top: 132px; }
+    .hero h1 { font-size: clamp(44px, 13vw, 58px); }
+    section.block { padding: 100px 0; }
+    .nav nav { gap: 16px; }
+    .final { padding: 130px 0 110px; }
+  }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; animation: none !important; }
+    .fx > * { opacity: 1 !important; }
+    .pin .fx:not(.on) > * { opacity: 0 !important; }
+  }
+  @media (max-width: 900px) {
+    .feats { padding-bottom: 0; }
+    .pin { height: calc(var(--n) * 46vh + 100vh); height: calc(var(--n) * 46svh + 100svh); margin-top: 8px; }
+    .pin-stage { height: 100vh; height: 100svh; align-items: stretch; }
+    .pin-stage::before { right: auto; left: 50%; top: 46%; width: 620px; height: 620px; transform: translate(-50%, -50%); }
+    .pin-grid { display: flex; flex-direction: column; height: 100%; gap: 0; padding: 82px 24px 26px; min-width: 0; width: 100%; align-items: stretch; }
+    .rail { position: relative; order: 0; display: flex; gap: 8px; overflow-x: auto; margin: 0 -24px; padding: 2px 24px 2px; scrollbar-width: none; flex: none; }
+    .rail::-webkit-scrollbar { display: none; }
+    .rail li { flex: none; }
+    .rail button { position: relative; overflow: hidden; width: auto; gap: 0; padding: 7px 14px; border-radius: 999px; font-size: 13px;
+      border: 1px solid rgba(233, 201, 211, .12); background: rgba(255, 255, 255, .03); transition: color .35s var(--ease), background .35s var(--ease); }
+    .rail i { position: absolute; left: 0; right: 0; bottom: 0; width: auto; height: 2px; border-radius: 0; background: transparent; }
+    .rail b { transform-origin: 0 50%; transform: scaleX(var(--f, 0)); }
+    .rail button.cur { color: #140F16; background: #F6F1F4; border-color: transparent; font-weight: 600; }
+    .rail button.cur b { background: var(--ic); }
+    .pin-phone { order: 1; flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; margin: 14px 0 12px; }
+    .pin-phone::before { width: 420px; height: 420px; }
+    .pin-phone .phone { width: clamp(136px, calc((100vh - 370px) * .46 - 8px), 280px); width: clamp(136px, calc((100svh - 370px) * .46 - 8px), 280px);
+      border-radius: 36px; padding: 8px; }
+    .pin-phone .screen { border-radius: 29px; }
+    .pin-phone .island { top: 7px; width: 62px; height: 18px; margin-left: -31px; }
+    .pin-phone .sbar { height: 30px; font-size: 10.5px; padding: 2px 16px 0 22px; }
+    .pin-phone .sbar svg { transform: scale(.8); }
+    .fx-stack { order: 2; display: grid; flex: none; min-height: 178px; }
+    .fx { align-self: start; padding: 0; border: 0; }
+    .fx-shot-wrap, .fx ul, .fx-tag { display: none; }
+    .fx h3 { font-size: clamp(27px, 7.6vw, 32px); margin: 0 0 10px; max-width: none; }
+    .fx p { font-size: 15.5px; line-height: 1.55; }
+    .fx.on > :not(.fx-shot-wrap) { transition-delay: calc(var(--k) * 70ms + 80ms); }
+    .prem-shot { display: none; }
+  }
+  @media (max-width: 900px) and (max-height: 700px) {
+    .pin-phone .island { width: 40px; margin-left: -20px; }
+    .pin-phone .sbar { padding: 2px 12px 0 16px; }
+    .fx-stack { min-height: 150px; }
+    .fx p { font-size: 14.5px; }
+    .pin-grid { padding-top: 76px; }
   }
 </style>
 </head>
@@ -296,9 +538,11 @@
   <div class="wrap">
     <a class="brand" href="./" aria-label="MicroChoice ana sayfa"><img src="logo.png" alt=""><span>MicroChoice</span></a>
     <nav>
-      <a class="hide-m" href="#gun">Özellikler</a>
-      <a class="hide-m" href="#nasil">Nasıl çalışır</a>
-      <a href="gizlilik/">Gizlilik</a>
+      <a class="hide-m" href="#ozellikler">Özellikler</a>
+      <a class="hide-m" href="#premium">Premium</a>
+      <a class="hide-m" href="#sss">SSS</a>
+      <a class="hide-m" href="gizlilik/">Gizlilik</a>
+      <a class="nav-get" href="https://apps.apple.com/tr/app/id6845971292" target="_blank" rel="noopener">İndir</a>
     </nav>
   </div>
 </header>
@@ -308,39 +552,120 @@
     <div class="beams" aria-hidden="true"></div>
     <div class="wrap">
       <h1 class="words grad" data-auto>Küçük kararlar.<br>Kolay seçimler.</h1>
-      <p class="sub fade" data-delay="500">Ne yesem, ne giysem, ne izlesem? MicroChoice sana birkaç kısa soru sorar ve tek bir net öneri sunar.</p>
-      <p class="fade" data-delay="700"><span class="soon"><i></i>Yakında App Store ve Google Play'de</span></p>
+      <p class="sub fade" data-delay="500">Ne yesem, ne giysem, ne izlesem? Birkaç kısa soru, tek ve net bir öneri. Günün bütün küçük kararları için tek bir uygulama.</p>
+      <p class="fade" data-delay="700"><a class="store" href="https://apps.apple.com/tr/app/id6845971292" target="_blank" rel="noopener"><svg width="16" height="19" viewBox="0 0 17 20" aria-hidden="true"><path fill="currentColor" d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9C3.6 4.8 2 5.8 1.1 7.4c-1.8 3.2-.5 7.9 1.3 10.5.9 1.3 1.9 2.7 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.6 1-1.5 1.4-2.9 1.4-3-.1 0-2.7-1-2.7-4.3zM11.6 3c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg><span>Şimdi App Store'da</span></a></p>
+      <p class="fade small-note" data-delay="800">Ücretsiz · iPhone için</p>
 
       <div class="stage">
         <div class="tilt" id="tilt">
           <div class="rise" id="rise">
-            <div class="phone" role="img" aria-label="MicroChoice uygulamasında bir kategorinin seçilip önerinin gösterildiği canlandırma">
+            <div class="phone" role="img" aria-label="MicroChoice uygulamasının gerçek ekranları sırayla gösteriliyor">
               <div class="screen" id="screen" aria-hidden="true">
                 <div class="island"></div>
-
-                <div class="scene" id="sc-home">
-                  <div class="app-head"><img src="logo.png" alt=""><div><b>MicroChoice</b><small>Karar Asistanın</small></div></div>
-                  <div class="tiles" id="tiles"></div>
+                <div class="sbar" aria-hidden="true"><span>9:41</span><span class="sic"><svg width="17" height="11" viewBox="0 0 46 30"><rect x="0" y="20" width="8" height="10" rx="2" fill="currentColor"/><rect x="12" y="14" width="8" height="16" rx="2" fill="currentColor"/><rect x="24" y="7" width="8" height="23" rx="2" fill="currentColor"/><rect x="36" y="0" width="8" height="30" rx="2" fill="currentColor"/></svg><svg width="15" height="11" viewBox="0 0 42 30"><path d="M21 28l6-7a9 9 0 0 0-12 0z" fill="currentColor"/><path d="M8 15a19 19 0 0 1 26 0l-4 4a13 13 0 0 0-18 0z" fill="currentColor"/><path d="M1 8a29 29 0 0 1 40 0l-4 4a23 23 0 0 0-32 0z" fill="currentColor"/></svg><svg width="24" height="12" viewBox="0 0 66 32"><rect x="1.5" y="1.5" width="56" height="29" rx="9" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="3"/><rect x="6" y="6" width="47" height="20" rx="5" fill="currentColor"/><rect x="60" y="11" width="5" height="10" rx="2" fill="currentColor" fill-opacity=".45"/></svg></span></div>
+                <div class="shots" id="shots">
+                  <img src="ekran/ana-sayfa.webp" alt="" class="on" width="350" height="759" fetchpriority="high">
+                  <img src="ekran/muzik.webp" alt="" width="350" height="759" loading="lazy">
+                  <img src="ekran/sinema.webp" alt="" width="350" height="759" loading="lazy">
+                  <img src="ekran/yemek.webp" alt="" width="350" height="759" loading="lazy">
+                  <img src="ekran/kombin.webp" alt="" width="350" height="759" loading="lazy">
+                  <img src="ekran/takvim.webp" alt="" width="350" height="759" loading="lazy">
+                  <img src="ekran/ozet.webp" alt="" width="350" height="759" loading="lazy">
                 </div>
+                <span class="tap" id="tap" aria-hidden="true"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="shot-tabs" id="shot-tabs" role="tablist" aria-label="Uygulama ekranları">
+          <button type="button" role="tab" aria-selected="true">Ana sayfa</button>
+          <button type="button" role="tab" aria-selected="false">Müzik</button>
+          <button type="button" role="tab" aria-selected="false">Sinema</button>
+          <button type="button" role="tab" aria-selected="false">Yemek</button>
+          <button type="button" role="tab" aria-selected="false">Gardırop</button>
+          <button type="button" role="tab" aria-selected="false">Takvim</button>
+          <button type="button" role="tab" aria-selected="false">Özet</button>
+        </div>
+      </div>
+    </div>
+  </section>
 
-                <div class="scene off" id="sc-q">
-                  <div class="q-head"><span class="back"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></span><span class="chip-cat" id="q-cat"></span></div>
-                  <div class="q" id="q1"><p></p><div class="chips"></div></div>
-                  <div class="q" id="q2"><p></p><div class="chips"></div></div>
-                  <div class="go" id="go">Öneri al</div>
-                  <div class="result" id="result">
-                    <div class="poster" id="poster"></div>
-                    <div class="r-body"><small id="r-kick"></small><b id="r-title"></b><div class="tags" id="r-tags"></div>
-                      <div class="r-btns"><div id="r-btn"></div><div>Başka öner</div></div></div>
-                  </div>
-                </div>
-
-                <div class="bar">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
-                  <span class="mid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/></svg></span>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 20V12M12 20V5M18 20v-9"/></svg>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+  <section class="block feats" id="ozellikler">
+    <div class="wrap">
+      <div class="intro center">
+        <h2 class="big words grad">Günün her kararı.<br>Tek bir yerde.</h2>
+        <p class="lead fade">Altı alan, bir yapay zekâ asistanı ve sana özel bir özet. Kaydır, hepsini tek tek gör.</p>
+      </div>
+    </div>
+    <div class="pin" id="pin" style="--n:8">
+      <div class="pin-stage">
+        <div class="wrap pin-grid">
+          <ol class="rail" id="rail" aria-label="Özellikler"><li><button type="button" style="--ic:#C3B1EC"><i><b></b></i><span>Müzik</span></button></li><li><button type="button" style="--ic:#E7A3BA"><i><b></b></i><span>Sinema</span></button></li><li><button type="button" style="--ic:#E2B486"><i><b></b></i><span>Yemek</span></button></li><li><button type="button" style="--ic:#A9C1DA"><i><b></b></i><span>Gardırop</span></button></li><li><button type="button" style="--ic:#9FD6BF"><i><b></b></i><span>Aktivite</span></button></li><li><button type="button" style="--ic:#E9A877"><i><b></b></i><span>Plan</span></button></li><li><button type="button" style="--ic:#E9C9D3"><i><b></b></i><span>AI</span></button></li><li><button type="button" style="--ic:#C46F8A"><i><b></b></i><span>Özet</span></button></li></ol>
+          <div class="fx-stack" id="fx-stack">
+          <article class="fx" style="--ic:#C3B1EC">
+            <div class="fx-shot-wrap"><img class="fx-shot" src="ekran/muzik.webp" alt="MicroChoice müzik önerisi ekranı" width="350" height="759" loading="lazy"></div>
+            <span class="fx-tag" style="--k:0">Müzik</span>
+            <h3 style="--k:1">Modun neyse, şarkısı o.</h3>
+            <p style="--k:2">Modunu, dili ve tarzı seç; sana gerçekten var olan, bilinen bir şarkı önerelim. Beğendiğini tek dokunuşla Spotify'da aç.</p>
+            <ul style="--k:3"><li>12 farklı ruh hali</li><li>Türkçe, yabancı ya da karışık</li><li>Pop, rap, rock, arabesk ve daha fazlası</li></ul>
+          </article>
+          <article class="fx" style="--ic:#E7A3BA">
+            <div class="fx-shot-wrap"><img class="fx-shot" src="ekran/sinema.webp" alt="MicroChoice film önerisi ekranı" width="350" height="759" loading="lazy"></div>
+            <span class="fx-tag" style="--k:0">Sinema</span>
+            <h3 style="--k:1">Akşamın filmi hazır.</h3>
+            <p style="--k:2">Film mi dizi mi, türü ne olsun? Seç, uzun uzun arama yapmadan ne izleyeceğini öğren. Beğendiklerini izleme listene ekle.</p>
+            <ul style="--k:3"><li>Aksiyon, komedi, gerilim, dram, korku…</li><li>Fragmanı tek dokunuşla aç</li><li>İzleme listesi</li></ul>
+          </article>
+          <article class="fx" style="--ic:#E2B486">
+            <div class="fx-shot-wrap"><img class="fx-shot" src="ekran/yemek.webp" alt="MicroChoice yemek tarifi ekranı" width="350" height="759" loading="lazy"></div>
+            <span class="fx-tag" style="--k:0">Yemek</span>
+            <h3 style="--k:1">Canın ne çekiyorsa, tarifi burada.</h3>
+            <p style="--k:2">Bir yemek adı yaz ya da dolabındaki malzemeleri seç; malzemeleri, süresi ve adım adım yapılışıyla tarifini al. Dışarıda yemek istersen yakınındaki restoranları bul.</p>
+            <ul style="--k:3"><li>Elindeki malzemeyle tarif</li><li>Yakındaki restoranlar ve yol tarifi</li><li>Haftalık yemek planı ve alışveriş listesi (Premium)</li></ul>
+          </article>
+          <article class="fx" style="--ic:#A9C1DA">
+            <div class="fx-shot-wrap"><img class="fx-shot" src="ekran/kombin.webp" alt="MicroChoice kombin önerisi ekranı" width="350" height="759" loading="lazy"></div>
+            <span class="fx-tag" style="--k:0">Gardırop</span>
+            <h3 style="--k:1">“Ne giysem?” derdine son.</h3>
+            <p style="--k:2">Kıyafetlerinin fotoğrafını ekle, MicroChoice onları tanısın. Havaya, gideceğin yere ve tarzına göre kombinini hazırlasın.</p>
+            <ul style="--k:3"><li>Fotoğraftan kıyafet tanıma</li><li>Hava durumuna göre kombin</li><li>Birbirine yakışan renk paletleri</li></ul>
+          </article>
+          <article class="fx" style="--ic:#9FD6BF">
+            <div class="fx-shot-wrap"><img class="fx-shot" src="ekran/aktivite.webp" alt="MicroChoice aktivite önerisi ekranı" width="350" height="759" loading="lazy"></div>
+            <span class="fx-tag" style="--k:0">Aktivite</span>
+            <h3 style="--k:1">Boş vaktine iyi bir fikir.</h3>
+            <p style="--k:2">Evde mi dışarıda mı, kiminle ve hangi bütçeyle? Sana uygun bir aktivite önerelim, yakınındaki yerleri de gösterelim.</p>
+            <ul style="--k:3"><li>Tek başına, arkadaşlarla ya da sevgiliyle</li><li>Ücretsizden yükseğe bütçe</li><li>Yakındaki yerler</li></ul>
+          </article>
+          <article class="fx" style="--ic:#E9A877">
+            <div class="fx-shot-wrap"><img class="fx-shot" src="ekran/takvim.webp" alt="MicroChoice takvim ekranı" width="350" height="759" loading="lazy"></div>
+            <span class="fx-tag" style="--k:0">Plan</span>
+            <h3 style="--k:1">Hiçbir planı kaçırma.</h3>
+            <p style="--k:2">Buluşmalarını, randevularını ve yapılacaklarını takvime ekle. Zamanı gelmeden hatırlatalım.</p>
+            <ul style="--k:3"><li>Takvim ve günlük akış</li><li>Tekrarlayan planlar</li><li>Hatırlatma bildirimleri</li></ul>
+          </article>
+          <article class="fx" style="--ic:#E9C9D3">
+            <div class="fx-shot-wrap"><img class="fx-shot" src="ekran/ai.webp" alt="MicroChoice AI sohbet ekranı" width="350" height="759" loading="lazy"></div>
+            <span class="fx-tag" style="--k:0">MicroChoice AI</span>
+            <h3 style="--k:1">Aklındakini sor.</h3>
+            <p style="--k:2">"Bu akşam ne pişireyim?" ya da "Bugünümü planla" yaz. Hava durumunu ve planlarını bilerek cevap verir.</p>
+            <ul style="--k:3"><li>Doğal Türkçe sohbet</li><li>Sohbet geçmişi</li><li>Günümü planla kısayolu</li></ul>
+          </article>
+          <article class="fx" style="--ic:#C46F8A">
+            <div class="fx-shot-wrap"><img class="fx-shot" src="ekran/ozet.webp" alt="MicroChoice haftalık özet ekranı" width="350" height="759" loading="lazy"></div>
+            <span class="fx-tag" style="--k:0">Özet</span>
+            <h3 style="--k:1">Haftan, bir bakışta.</h3>
+            <p style="--k:2">Bu hafta neler seçtin, hangi tarzlar öne çıktı? Seçimlerinden oluşan haftalık ve aylık özetin, zevk profilin.</p>
+            <ul style="--k:3"><li>Haftalık ve aylık özet</li><li>Seçimlerinden zevk profili</li><li>Haftanın havası</li></ul>
+          </article>
+          </div>
+          <div class="pin-phone" aria-hidden="true">
+            <div class="pin-tilt" id="pin-tilt">
+              <div class="phone">
+                <div class="screen">
+                  <div class="island"></div>
+                  <div class="sbar" aria-hidden="true"><span>9:41</span><span class="sic"><svg width="17" height="11" viewBox="0 0 46 30"><rect x="0" y="20" width="8" height="10" rx="2" fill="currentColor"/><rect x="12" y="14" width="8" height="16" rx="2" fill="currentColor"/><rect x="24" y="7" width="8" height="23" rx="2" fill="currentColor"/><rect x="36" y="0" width="8" height="30" rx="2" fill="currentColor"/></svg><svg width="15" height="11" viewBox="0 0 42 30"><path d="M21 28l6-7a9 9 0 0 0-12 0z" fill="currentColor"/><path d="M8 15a19 19 0 0 1 26 0l-4 4a13 13 0 0 0-18 0z" fill="currentColor"/><path d="M1 8a29 29 0 0 1 40 0l-4 4a23 23 0 0 0-32 0z" fill="currentColor"/></svg><svg width="24" height="12" viewBox="0 0 66 32"><rect x="1.5" y="1.5" width="56" height="29" rx="9" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="3"/><rect x="6" y="6" width="47" height="20" rx="5" fill="currentColor"/><rect x="60" y="11" width="5" height="10" rx="2" fill="currentColor" fill-opacity=".45"/></svg></span></div>
+                  <div class="shots" id="feat-shots"><img src="ekran/muzik.webp" alt="" class="on" width="350" height="759" loading="lazy" decoding="async"><img src="ekran/sinema.webp" alt="" width="350" height="759" loading="lazy" decoding="async"><img src="ekran/yemek.webp" alt="" width="350" height="759" loading="lazy" decoding="async"><img src="ekran/kombin.webp" alt="" width="350" height="759" loading="lazy" decoding="async"><img src="ekran/aktivite.webp" alt="" width="350" height="759" loading="lazy" decoding="async"><img src="ekran/takvim.webp" alt="" width="350" height="759" loading="lazy" decoding="async"><img src="ekran/ai.webp" alt="" width="350" height="759" loading="lazy" decoding="async"><img src="ekran/ozet.webp" alt="" width="350" height="759" loading="lazy" decoding="async"></div>
                 </div>
               </div>
             </div>
@@ -353,7 +678,7 @@
   <section class="block" id="gun">
     <div class="wrap day">
       <div class="intro">
-        <h2 class="big words grad">Günün her anında bir öneri</h2>
+        <h2 class="big words grad">Sabahtan geceye, hep yanında.</h2>
         <p class="lead fade">Sabah ne giyeceğinden gece ne dinleyeceğine kadar, MicroChoice gün boyu yanında. Hava durumunu, planlarını ve zevkini dikkate alır.</p>
       </div>
       <div class="timeline" id="timeline">
@@ -401,8 +726,8 @@
   <section class="block">
     <div class="wrap ai">
       <div>
-        <h2 class="big words grad">Aklındakini MicroChoice AI'a sor</h2>
-        <p class="lead fade">"Bugünümü planla" ya da "Bu akşam ne pişireyim?" diye yaz. Hava durumunu, planlarını ve zevklerini bilerek cevap verir.</p>
+        <h2 class="big words grad">Yaz. Cevabı hazır.</h2>
+        <p class="lead fade">MicroChoice AI'a “Bugünümü planla” ya da “Bu akşam ne pişireyim?” diye yaz. Hava durumunu, planlarını ve zevkini bilerek cevap verir.</p>
       </div>
       <div class="chat" id="chat" aria-label="MicroChoice AI ile örnek bir konuşma">
         <div class="msgs">
@@ -417,12 +742,55 @@
 
   <section class="block" id="nasil">
     <div class="wrap">
-      <h2 class="big words grad">Üç adımda karar ver</h2>
+      <h2 class="big words grad">Üç dokunuş. Tek karar.</h2>
       <ol class="steps" id="steps">
-        <li style="--i:0"><h3>Bir alan seç</h3><p>Yemek, gardırop, sinema, müzik, aktivite ya da plan.</p></li>
+        <li style="--i:0"><h3>Alanını seç</h3><p>Yemek, gardırop, sinema, müzik, aktivite ya da plan.</p></li>
         <li style="--i:1"><h3>Birkaç soruyu cevapla</h3><p>Ruh hali, bütçe, hava gibi birkaç kısa seçim yeterli.</p></li>
-        <li style="--i:2"><h3>Öneriyi al</h3><p>Beğenmezsen tek dokunuşla yenisini iste. Beğendiklerin bir sonraki öneriyi şekillendirir.</p></li>
+        <li style="--i:2"><h3>Önerini al</h3><p>Beğenmezsen tek dokunuşla yenisini iste. Beğendiklerin bir sonraki öneriyi şekillendirir.</p></li>
       </ol>
+    </div>
+  </section>
+
+  <section class="block" id="premium">
+    <div class="wrap prem">
+      <div class="prem-text">
+        <h2 class="big words grad">MicroChoice Premium</h2>
+        <p class="lead fade">Uygulamanın tamamı ücretsiz. Daha fazlasını istersen Premium hazır. İlk ay bizden.</p>
+        <ul class="prem-list fade">
+          <li><b>100 kıyafetlik gardırop</b><span>Ücretsiz sürümde 20 kıyafet</span></li>
+          <li><b>2 kat MicroChoice AI</b><span>Ayda 40 sohbet, sohbet başına 20 mesaj</span></li>
+          <li><b>Haftalık yemek planı</b><span>7 günlük menü ve otomatik alışveriş listesi</span></li>
+          <li><b>Renk temaları</b><span>Uygulamayı kendi rengine boya</span></li>
+        </ul>
+        <div class="prices fade">
+          <div class="price best"><small>Yıllık</small><b>₺399,99</b><span>ayda yaklaşık ₺33,33</span></div>
+          <div class="price"><small>Aylık</small><b>₺49,99</b><span>her ay yenilenir</span></div>
+        </div>
+        <p class="note fade">İlk ay ücretsiz. Deneme bitmeden en az 24 saat önce iptal edersen ücret alınmaz. Aboneliğini iPhone'unda Ayarlar &gt; Apple Hesabı &gt; Abonelikler'den yönetebilirsin. Fiyatlar Türkiye içindir.</p>
+      </div>
+      <div class="prem-shot fade">
+        <div class="phone sm">
+          <div class="screen">
+            <div class="island"></div>
+            <div class="sbar" aria-hidden="true"><span>9:41</span><span class="sic"><svg width="17" height="11" viewBox="0 0 46 30"><rect x="0" y="20" width="8" height="10" rx="2" fill="currentColor"/><rect x="12" y="14" width="8" height="16" rx="2" fill="currentColor"/><rect x="24" y="7" width="8" height="23" rx="2" fill="currentColor"/><rect x="36" y="0" width="8" height="30" rx="2" fill="currentColor"/></svg><svg width="15" height="11" viewBox="0 0 42 30"><path d="M21 28l6-7a9 9 0 0 0-12 0z" fill="currentColor"/><path d="M8 15a19 19 0 0 1 26 0l-4 4a13 13 0 0 0-18 0z" fill="currentColor"/><path d="M1 8a29 29 0 0 1 40 0l-4 4a23 23 0 0 0-32 0z" fill="currentColor"/></svg><svg width="24" height="12" viewBox="0 0 66 32"><rect x="1.5" y="1.5" width="56" height="29" rx="9" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="3"/><rect x="6" y="6" width="47" height="20" rx="5" fill="currentColor"/><rect x="60" y="11" width="5" height="10" rx="2" fill="currentColor" fill-opacity=".45"/></svg></span></div>
+            <div class="shots"><img src="ekran/premium.webp" alt="MicroChoice Premium satın alma ekranı" class="on" width="350" height="759" loading="lazy"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="sss">
+    <div class="wrap faq">
+      <h2 class="big words grad">Merak edilenler</h2>
+      <div class="qa fade">
+        <details><summary>MicroChoice ücretsiz mi?</summary><p>Evet. Bütün alanlar ücretsiz kullanılabilir. Premium isteğe bağlıdır; daha büyük gardırop, daha fazla AI kullanımı, haftalık yemek planı ve renk temaları ekler.</p></details>
+        <details><summary>Hangi cihazlarda kullanabilirim?</summary><p>MicroChoice şu an iPhone için App Store'da. Android sürümü şimdilik yok.</p></details>
+        <details><summary>Öneriler nasıl hazırlanıyor?</summary><p>Verdiğin cevapları, hava durumunu ve beğendiklerini dikkate alan bir yapay zekâ önerileri hazırlar. Şarkı önerileri gerçek müzik kataloglarından kontrol edilir.</p></details>
+        <details><summary>Verilerim güvende mi?</summary><p>Verilerin yalnızca uygulamanın çalışması için kullanılır, satılmaz ve reklam için paylaşılmaz. Ayrıntılar <a href="gizlilik/">Gizlilik Politikası</a>'nda.</p></details>
+        <details><summary>Aboneliğimi nasıl iptal ederim?</summary><p>iPhone'unda Ayarlar &gt; Apple Hesabı &gt; Abonelikler &gt; MicroChoice Premium'a girip iptal edebilirsin. İptal edersen dönem sonuna kadar Premium açık kalır.</p></details>
+        <details><summary>Hesabımı nasıl silerim?</summary><p>Uygulamada Ayarlar &gt; Hesabımı Sil adımıyla hesabını ve bütün verilerini kalıcı olarak silebilirsin. Ayrıntılar <a href="hesap-silme/">burada</a>.</p></details>
+      </div>
     </div>
   </section>
 
@@ -430,7 +798,8 @@
     <div class="wrap">
       <img src="logo.png" alt="" class="fade">
       <h2 class="words grad">Kararsız kalma.</h2>
-      <p class="fade"><span class="soon"><i></i>Yakında App Store ve Google Play'de</span></p>
+      <p class="lead fade final-lead">Bir sonraki küçük kararın birkaç dokunuş uzağında.</p>
+      <p class="fade"><a class="store" href="https://apps.apple.com/tr/app/id6845971292" target="_blank" rel="noopener"><svg width="16" height="19" viewBox="0 0 17 20" aria-hidden="true"><path fill="currentColor" d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9C3.6 4.8 2 5.8 1.1 7.4c-1.8 3.2-.5 7.9 1.3 10.5.9 1.3 1.9 2.7 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.6 1-1.5 1.4-2.9 1.4-3-.1 0-2.7-1-2.7-4.3zM11.6 3c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg><span>Şimdi App Store'da</span></a></p>
     </div>
   </section>
 </main>
@@ -598,66 +967,76 @@
   addEventListener('resize', onScroll);
   onScroll();
 
-  /* Telefondaki canlı uygulama */
-  const ORDER = ['Yemek', 'Kıyafet', 'Sinema', 'Plan', 'Aktivite', 'Müzik'];
-  const tiles = $('#tiles');
-  tiles.innerHTML = ORDER.map((k, i) => `<div class="tile" data-k="${k}" style="${vars(k)};--i:${i}">${icon(k)}<b>${CAT[k].label}</b><small>${CAT[k].sub}</small></div>`).join('');
-  const SETS = [
-    { k: 'Sinema', q: [['Bu akşam nasıl hissediyorsun?', ['Neşeli', 'Sakin', 'Gergin', 'Romantik'], 2], ['Kiminle izliyorsun?', ['Yalnız', 'Arkadaşlarla', 'Sevgiliyle'], 1]],
-      r: ['Bu akşam için', 'Gözden kaçmış, puanı yüksek bir gerilim filmi', ['Gerilim', '2 saat', 'Puan 8,1'], 'İzleme listeme ekle'] },
-    { k: 'Yemek', q: [['Ne kadar vaktin var?', ['15 dk', '30 dk', '1 saat'], 1], ['Canın ne çekiyor?', ['Hafif', 'Doyurucu', 'Tatlı'], 1]],
-      r: ['Dolabındakilerle', 'Fırında sebzeli tavuk', ['30 dakika', '4 kişilik', 'Kolay'], 'Tarifi aç'] },
-    { k: 'Müzik', q: [['Modun nasıl?', ['Mutlu', 'Hüzünlü', 'Enerjik', 'Sakin'], 2], ['Hangi dilde?', ['Türkçe', 'Yabancı', 'Fark etmez'], 0]],
-      r: ['Şu an için', 'Enerjik bir 2000\'ler Türkçe pop şarkısı', ['Pop', 'Türkçe', 'Enerjik'], 'Dinlemeye başla'] }
-  ];
-  const home = $('#sc-home'), qs = $('#sc-q'), go = $('#go'), result = $('#result');
-  const fillQ = (el, [text, opts]) => {
-    el.classList.remove('on');
-    el.querySelector('p').textContent = text;
-    el.querySelector('.chips').innerHTML = opts.map((o, i) => `<span class="chip" style="--i:${i}">${o}</span>`).join('');
+  /* Telefonda gerçek uygulama ekranları */
+  const shots = [...document.querySelectorAll('#shots img')];
+  const tabs = [...document.querySelectorAll('#shot-tabs button')];
+  const tap = $('#tap');
+  // Bir ekrana geçmeden önce uygulamada nereye dokunulduğu (alt menü): Seçimler ortada, Özet sağda, Ana sayfa solda
+  const TAP = [[13, 95], [50, 94], [50, 94], [50, 94], [50, 94], [50, 94], [69, 95]];
+  let cur = 0, timer = null, heroVisible = false;
+  const show = (n, withTap) => {
+    if (n === cur) return;
+    const go = () => {
+      shots[cur].classList.remove('on'); shots[cur].classList.add('out');
+      const old = shots[cur]; setTimeout(() => old.classList.remove('out'), 700);
+      cur = n; shots[cur].classList.add('on');
+      tabs.forEach((t, i) => t.setAttribute('aria-selected', String(i === cur)));
+    };
+    if (withTap && !REDUCE) {
+      tap.style.left = TAP[n][0] + '%'; tap.style.top = TAP[n][1] + '%';
+      tap.classList.remove('go'); void tap.offsetWidth; tap.classList.add('go');
+      setTimeout(go, 320);
+    } else go();
   };
-  let running = false, visible = false;
-  async function cycle() {
-    if (running) return; running = true;
-    let n = 0;
-    while (visible) {
-      const s = SETS[n % SETS.length]; n++;
-      const C = CAT[s.k];
-      home.className = 'scene'; qs.className = 'scene off';
-      tiles.querySelectorAll('.tile').forEach((t) => t.classList.remove('on', 'press'));
-      await sleep(250);
-      tiles.querySelectorAll('.tile').forEach((t) => t.classList.add('on'));
-      await sleep(1700);
-      const tile = tiles.querySelector(`[data-k="${s.k}"]`);
-      tile.classList.add('press'); await sleep(380);
-      qs.style.cssText = vars(s.k);
-      $('#q-cat').innerHTML = icon(s.k) + C.label;
-      fillQ($('#q1'), s.q[0]); fillQ($('#q2'), s.q[1]);
-      go.className = 'go'; result.className = 'result';
-      $('#poster').innerHTML = icon(s.k);
-      $('#r-kick').textContent = s.r[0]; $('#r-title').textContent = s.r[1];
-      $('#r-tags').innerHTML = s.r[2].map((t) => `<span>${t}</span>`).join('');
-      $('#r-btn').textContent = s.r[3];
-      home.className = 'scene left'; qs.className = 'scene';
-      await sleep(450); $('#q1').classList.add('on');
-      await sleep(1000); $('#q1').querySelectorAll('.chip')[s.q[0][2]].classList.add('sel');
-      await sleep(550); $('#q2').classList.add('on');
-      await sleep(1000); $('#q2').querySelectorAll('.chip')[s.q[1][2]].classList.add('sel');
-      await sleep(450); go.classList.add('on');
-      await sleep(650); go.classList.add('press');
-      await sleep(250); go.className = 'go'; result.classList.add('on');
-      await sleep(3600);
-      result.className = 'result';
-      await sleep(350);
+  const loop = () => { clearInterval(timer); if (!REDUCE && heroVisible) timer = setInterval(() => show((cur + 1) % shots.length, true), 3200); };
+  tabs.forEach((t, i) => t.addEventListener('click', () => { show(i, false); loop(); }));
+  new IntersectionObserver((e) => { heroVisible = e[0].isIntersecting && !document.hidden; heroVisible ? loop() : clearInterval(timer); }, { threshold: 0.3 }).observe($('#screen'));
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { heroVisible = false; clearInterval(timer); } });
+
+  /* Özellikler: sabit sahne, kaydırdıkça özellik değişir */
+  const pin = $('#pin');
+  const arts = [...pin.querySelectorAll('.fx')];
+  const fShots = [...document.querySelectorAll('#feat-shots img')];
+  const rail = [...document.querySelectorAll('#rail button')];
+  const pTilt = $('#pin-tilt');
+  const DESK = matchMedia('(min-width: 901px)');
+  const FN = arts.length;
+  let fCur = -1;
+  const fShow = (n) => {
+    if (n === fCur) return;
+    const prev = fCur; fCur = n;
+    arts.forEach((el, i) => { el.classList.toggle('on', i === n); el.classList.toggle('out', i === prev); });
+    fShots.forEach((el, i) => { el.classList.toggle('on', i === n); el.classList.toggle('out', i === prev); });
+    if (prev >= 0) setTimeout(() => { if (fCur !== prev) { arts[prev].classList.remove('out'); fShots[prev].classList.remove('out'); } }, 800);
+    rail.forEach((el, i) => el.classList.toggle('cur', i === n));
+    const rl = rail[n].closest('ol');
+    if (rl.scrollWidth > rl.clientWidth + 4) {
+      const to = Math.max(0, Math.min(rl.scrollWidth - rl.clientWidth, rail[n].parentElement.offsetLeft - (rl.clientWidth - rail[n].offsetWidth) / 2));
+      const from = rl.scrollLeft, t0 = performance.now(), D = REDUCE ? 1 : 450;
+      cancelAnimationFrame(rl._a);
+      const step = (t) => { const k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3); rl.scrollLeft = from + (to - from) * e; if (k < 1) rl._a = requestAnimationFrame(step); };
+      rl._a = requestAnimationFrame(step);
     }
-    running = false;
-  }
-  if (REDUCE) {
-    tiles.querySelectorAll('.tile').forEach((t) => t.classList.add('on'));
-  } else {
-    new IntersectionObserver((e) => { visible = e[0].isIntersecting && !document.hidden; if (visible) setTimeout(cycle, 900); }, { threshold: 0.25 }).observe($('#screen'));
-    document.addEventListener('visibilitychange', () => { if (document.hidden) visible = false; });
-  }
+    pin.style.setProperty('--glow', arts[n].style.getPropertyValue('--ic'));
+  };
+  const pinScroll = () => {
+    const r = pin.getBoundingClientRect();
+    const total = pin.offsetHeight - innerHeight;
+    const p = Math.max(0, Math.min(FN - 0.001, (-r.top / total) * FN));
+    const n = Math.floor(p), f = p - n;
+    fShow(n);
+    rail.forEach((el, i) => el.style.setProperty('--f', i < n ? 1 : i === n ? f : 0));
+    const amt = DESK.matches ? 1 : .35;
+    if (!REDUCE) pTilt.style.transform = `rotateY(${((p / FN) - .5) * -16 * amt}deg) rotateX(${(f - .5) * 4 * amt}deg)`;
+  };
+  let pinTick = false;
+  addEventListener('scroll', () => { if (!pinTick) { pinTick = true; requestAnimationFrame(() => { pinTick = false; pinScroll(); }); } }, { passive: true });
+  addEventListener('resize', pinScroll);
+  rail.forEach((el, i) => el.addEventListener('click', () => {
+    const top = pin.getBoundingClientRect().top + scrollY;
+    scrollTo({ top: top + ((i + .4) / FN) * (pin.offsetHeight - innerHeight), behavior: REDUCE ? 'auto' : 'smooth' });
+  }));
+  fShow(0); pinScroll();
 
   /* MicroChoice AI sohbeti */
   const chat = $('#chat');
